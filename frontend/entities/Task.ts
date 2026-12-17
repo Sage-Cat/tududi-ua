@@ -40,6 +40,18 @@ export interface Task {
     original_name?: string;
     status: StatusType | number;
     priority?: PriorityType | number;
+    // Three-dimensional priority (0-5 each) and its derived score 0-100.
+    importance?: number | null;
+    urgency?: number | null;
+    meaningfulness?: number | null;
+    urgency_mode?: 'auto' | 'manual';
+    urgency_effective?: number | null;
+    priority_score?: number | null;
+    priority_override?: number | null;
+    is_critical?: boolean;
+    hard_deadline?: boolean;
+    priority_locked?: boolean;
+    priority_source?: 'user' | 'ai' | null;
     due_date?: string;
     due_time?: string | null;
     due_has_time?: boolean;

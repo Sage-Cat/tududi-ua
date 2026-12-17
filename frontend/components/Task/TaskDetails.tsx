@@ -37,6 +37,7 @@ import {
     TaskStartDateCard,
     TaskDeferUntilCard,
     TaskEstimateCard,
+    TaskPriorityCard,
     TaskAttachmentsCard,
     TaskAssignedToCard,
     TaskGoalCard,
@@ -1513,6 +1514,23 @@ const TaskDetails: React.FC = () => {
         }
     };
 
+    const handlePriorityChange = async (patch: Partial<Task>) => {
+        if (!task?.uid) return;
+        try {
+            taskModifiedRef.current = true;
+            await updateTask(task.uid, patch);
+            if (uid) {
+                const updatedTask = await fetchTaskByUid(uid);
+                tasksStore.updateTaskInStore(updatedTask);
+            }
+        } catch (error) {
+            console.error('Error updating priority:', error);
+            showErrorToast(
+                t('priority.saveError', 'Failed to update the priority')
+            );
+        }
+    };
+
     const handleAssignPerson = async (personUid: string | null) => {
         if (!task?.uid) return;
         try {
@@ -1731,6 +1749,11 @@ const TaskDetails: React.FC = () => {
                             </div>
 
                             <div className="space-y-6">
+                                <TaskPriorityCard
+                                    task={task}
+                                    onChange={handlePriorityChange}
+                                />
+
                                 <TaskProjectCard
                                     task={task}
                                     projects={projectsStore.projects.filter(

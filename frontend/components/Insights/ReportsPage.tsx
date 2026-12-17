@@ -10,6 +10,7 @@ import {
     CheckCircleIcon,
 } from '@heroicons/react/24/outline';
 import ReportsOverview from './ReportsOverview';
+import LifeStatistics from '../Priority/LifeStatistics';
 
 interface StalledProject {
     id: number;
@@ -628,6 +629,8 @@ const ReportsPage: React.FC = () => {
                             )}
                         </div>
                     </div>
+
+                    <LifeStatistics />
                 </div>
             )}
         </div>

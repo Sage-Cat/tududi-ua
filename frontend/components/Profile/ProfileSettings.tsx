@@ -195,6 +195,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     const [apiKeysLoaded, setApiKeysLoaded] = useState(false);
     const [newApiKeyName, setNewApiKeyName] = useState('');
     const [newApiKeyExpiration, setNewApiKeyExpiration] = useState('');
+    const [newApiKeyAiAgent, setNewApiKeyAiAgent] = useState(false);
     const [isCreatingApiKey, setIsCreatingApiKey] = useState(false);
     const [generatedApiToken, setGeneratedApiToken] = useState<string | null>(
         null
@@ -399,8 +400,13 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
         setIsCreatingApiKey(true);
         try {
-            const payload: { name: string; expires_at?: string } = {
+            const payload: {
+                name: string;
+                expires_at?: string;
+                ai_agent?: boolean;
+            } = {
                 name: newApiKeyName.trim(),
+                ...(newApiKeyAiAgent ? { ai_agent: true } : {}),
             };
 
             if (newApiKeyExpiration) {
@@ -423,6 +429,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             setApiKeys((prev) => [response.apiKey, ...prev]);
             setNewApiKeyName('');
             setNewApiKeyExpiration('');
+            setNewApiKeyAiAgent(false);
             showSuccessToast(
                 t('profile.apiKeys.created', 'API key created successfully.')
             );
@@ -1643,6 +1650,8 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                     onUpdateNewExpiration={
                                         setNewApiKeyExpiration
                                     }
+                                    newApiKeyAiAgent={newApiKeyAiAgent}
+                                    onUpdateNewAiAgent={setNewApiKeyAiAgent}
                                     getApiKeyStatus={getApiKeyStatus}
                                     formatDateTime={formatDateTime}
                                     isCreatingApiKey={isCreatingApiKey}

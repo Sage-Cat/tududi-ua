@@ -8,14 +8,43 @@ import { Project } from '../../entities/Project';
 import TaskItem from '../Task/TaskItem';
 import { getCsrfToken } from '../../utils/csrfService';
 import { TASK_SHEET_CLASS } from '../Task/taskSheet';
+import { getPrioritySettings } from '../../utils/priorityService';
 
 const URGENT_TAG = 'urgent';
 
-const isUrgent = (task: Task) =>
+// Axis thresholds of the three-dimensional priority (Profile > Planning).
+interface MatrixThresholds {
+    important_min: number;
+    urgent_min: number;
+    high_dimension_min: number;
+}
+const DEFAULT_THRESHOLDS: MatrixThresholds = {
+    important_min: 3,
+    urgent_min: 3,
+    high_dimension_min: 4,
+};
+
+const hasUrgentTag = (task: Task) =>
     task.tags?.some((tag) => tag.name.toLowerCase() === URGENT_TAG) ?? false;
 
-const isImportant = (task: Task) =>
-    (typeof task.priority === 'number' ? task.priority : 0) >= 1;
+const isRated = (task: Task) =>
+    task.importance !== null && task.importance !== undefined;
+
+// Rated tasks sit by their importance and effective urgency; unrated ones
+// keep the original rules (priority medium or higher, the 'urgent' tag).
+const isUrgent = (task: Task, th: MatrixThresholds) =>
+    hasUrgentTag(task) ||
+    (task.urgency_effective !== null &&
+        task.urgency_effective !== undefined &&
+        task.urgency_effective >= th.urgent_min);
+
+const isImportant = (task: Task, th: MatrixThresholds) =>
+    isRated(task)
+        ? (task.importance as number) >= th.important_min
+        : (typeof task.priority === 'number' ? task.priority : 0) >= 1;
+
+const byScore = (a: Task, b: Task) =>
+    (b.priority_score ?? -1) - (a.priority_score ?? -1);
 
 interface Quadrant {
     key: string;
@@ -37,6 +66,8 @@ const EisenhowerMatrix: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+    const [thresholds, setThresholds] =
+        useState<MatrixThresholds>(DEFAULT_THRESHOLDS);
 
     const [draggingTaskId, setDraggingTaskId] = useState<number | null>(null);
     const [dragOverQuadrant, setDragOverQuadrant] = useState<string | null>(null);
@@ -61,6 +92,14 @@ const EisenhowerMatrix: React.FC = () => {
             }
         };
         fetchTasks();
+        getPrioritySettings()
+            .then(({ settings }) =>
+                setThresholds({
+                    ...settings.eisenhower,
+                    high_dimension_min: settings.high_dimension_min,
+                })
+            )
+            .catch(() => setThresholds(DEFAULT_THRESHOLDS));
     }, []);
 
     const quadrants: Quadrant[] = useMemo(() => {
@@ -70,13 +109,15 @@ const EisenhowerMatrix: React.FC = () => {
                 t.status === 2 || t.status === 3;
             return !done;
         });
+        const imp = (t: Task) => isImportant(t, thresholds);
+        const urg = (t: Task) => isUrgent(t, thresholds);
         return [
-            { key: 'do_now',    tasks: active.filter((t) => isImportant(t) && isUrgent(t)) },
-            { key: 'schedule',  tasks: active.filter((t) => isImportant(t) && !isUrgent(t)) },
-            { key: 'delegate',  tasks: active.filter((t) => !isImportant(t) && isUrgent(t)) },
-            { key: 'eliminate', tasks: active.filter((t) => !isImportant(t) && !isUrgent(t)) },
+            { key: 'do_now',    tasks: active.filter((t) => imp(t) && urg(t)).sort(byScore) },
+            { key: 'schedule',  tasks: active.filter((t) => imp(t) && !urg(t)).sort(byScore) },
+            { key: 'delegate',  tasks: active.filter((t) => !imp(t) && urg(t)).sort(byScore) },
+            { key: 'eliminate', tasks: active.filter((t) => !imp(t) && !urg(t)).sort(byScore) },
         ];
-    }, [tasks]);
+    }, [tasks, thresholds]);
 
     const toggleCollapsed = (key: string) => {
         setCollapsed((prev) => {
@@ -128,14 +169,32 @@ const EisenhowerMatrix: React.FC = () => {
         }
     };
 
+    // A rated task moves by importance and urgency, just across the axes.
+    const dimensionChanges = (
+        task: Task,
+        targetImportant: boolean,
+        targetUrgent: boolean
+    ): Partial<Task> => {
+        const changes: Partial<Task> = {};
+        const importance = task.importance as number;
+        if (targetImportant && importance < thresholds.important_min) {
+            changes.importance = thresholds.important_min;
+        } else if (!targetImportant && importance >= thresholds.important_min) {
+            changes.importance = thresholds.important_min - 1;
+        }
+        const effective = task.urgency_effective ?? 0;
+        if (!targetUrgent && effective >= thresholds.urgent_min) {
+            // A due date keeps a task urgent in auto mode; dragging it out
+            // means the user sets the urgency by hand.
+            changes.urgency = thresholds.urgent_min - 1;
+            changes.urgency_mode = 'manual';
+            changes.urgency_effective = thresholds.urgent_min - 1;
+        }
+        return changes;
+    };
+
     const moveTaskToQuadrant = async (task: Task, targetKey: string) => {
         const { important: targetImportant, urgent: targetUrgent } = QUADRANT_AXES[targetKey];
-
-        // Priority: bump to MEDIUM if moving to important and currently LOW; demote to LOW otherwise
-        const currentPriority = typeof task.priority === 'number' ? task.priority : 0;
-        const newPriority = targetImportant
-            ? Math.max(currentPriority, 1)
-            : 0;
 
         // Tags: add or remove the 'urgent' tag
         const otherTags = (task.tags || []).filter((tag) => tag.name.toLowerCase() !== URGENT_TAG);
@@ -145,7 +204,15 @@ const EisenhowerMatrix: React.FC = () => {
 
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { subtasks: _subtasks, ...taskWithoutSubtasks } = task;
-        const updatedTask: Task = { ...taskWithoutSubtasks, name: task.original_name || task.name, priority: newPriority, tags: newTags };
+        const changes = isRated(task)
+            ? dimensionChanges(task, targetImportant, targetUrgent)
+            : {
+                  // Unrated: bump to MEDIUM if moving to important and currently LOW; demote to LOW otherwise
+                  priority: targetImportant
+                      ? Math.max(typeof task.priority === 'number' ? task.priority : 0, 1)
+                      : 0,
+              };
+        const updatedTask: Task = { ...taskWithoutSubtasks, name: task.original_name || task.name, ...changes, tags: newTags };
 
         // Optimistic update so the task moves instantly
         setTasks((prev) => prev.map((t) => (t.id === task.id ? updatedTask : t)));
@@ -315,6 +382,19 @@ const EisenhowerMatrix: React.FC = () => {
                                     onDragEnd={onDragEnd}
                                     className={`relative hover:z-[10000] focus-within:z-[10000] cursor-grab active:cursor-grabbing transition-opacity duration-150 ${draggingTaskId === task.id ? 'opacity-40' : 'opacity-100'}`}
                                 >
+                                    {task.meaningfulness !== null && task.meaningfulness !== undefined && (
+                                        <span
+                                            data-testid="meaningfulness-indicator"
+                                            title={t('priority.meaningfulnessValue', 'Meaningfulness {{value}} of 5', { value: task.meaningfulness })}
+                                            className={`absolute right-1 top-1 z-20 pointer-events-none rounded-full px-1.5 text-[10px] font-semibold leading-4 ${
+                                                task.meaningfulness >= thresholds.high_dimension_min
+                                                    ? 'bg-violet-600 text-white'
+                                                    : 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300'
+                                            }`}
+                                        >
+                                            M{task.meaningfulness}
+                                        </span>
+                                    )}
                                     <TaskItem
                                         task={task}
                                         onTaskUpdate={handleTaskUpdate}
@@ -345,7 +425,7 @@ const EisenhowerMatrix: React.FC = () => {
                         {t('sidebar.eisenhower', 'Eisenhower Matrix')}
                     </h2>
                     <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 italic">
-                        {t('tasks.eisenhower.urgentHint', "Tag tasks with 'urgent' to mark them as urgent")}
+                        {t('tasks.eisenhower.dimensionsHint', "Rated tasks sit by importance and urgency, others by priority and the 'urgent' tag. M marks meaningfulness.")}
                     </p>
                 </div>
             </div>

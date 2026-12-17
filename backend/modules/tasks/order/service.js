@@ -8,7 +8,7 @@ const { NotFoundError, ValidationError } = require('../../../shared/errors');
 const MAX_ORDER_TASKS = 5000;
 const ALL_SCOPE = 'all';
 const BASE_ORDER_BY =
-    /^(created_at|updated_at|name|priority|status|due_date|completed_at):(asc|desc)$/;
+    /^(created_at|updated_at|name|priority|status|due_date|completed_at|priority_score|importance|urgency_effective|meaningfulness):(asc|desc)$/;
 
 // Resolves the list a request orders: the All Tasks page, or one project's
 // tasks (which needs read access to that project).

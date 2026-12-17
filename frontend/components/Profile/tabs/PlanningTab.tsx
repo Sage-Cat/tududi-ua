@@ -45,6 +45,7 @@ import {
     formatMinute,
 } from '../../DailyPlan/planUtils';
 import { FORM } from '../../../constants/formClasses';
+import PrioritySettingsCard from '../../Priority/PrioritySettingsCard';
 
 const HOURS_STEP = 30;
 const HOUR_OPTIONS = Array.from(
@@ -1033,6 +1034,8 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                     loadingText
                 )}
             </PlanningCard>
+
+            <PrioritySettingsCard />
         </div>
     );
 };

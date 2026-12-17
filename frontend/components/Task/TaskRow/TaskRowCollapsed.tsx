@@ -36,6 +36,7 @@ import QuickCaptureInput, {
     QuickCaptureInputHandle,
 } from '../../Inbox/QuickCaptureInput';
 import { useStore } from '../../../store/useStore';
+import PriorityScoreBadge from '../../Priority/PriorityScoreBadge';
 import PriorityBadge, {
     PriorityLevel,
     toPriorityLevel,
@@ -243,6 +244,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
     const hasMeta =
         !compact &&
         (!!toPriorityLevel(task.priority) ||
+            task.priority_score != null ||
             showProject ||
             showArea ||
             (task.tags && task.tags.length > 0) ||
@@ -413,6 +415,12 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
 
                 {hasMeta && (
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                        <PriorityScoreBadge
+                            score={task.priority_score}
+                            importance={task.importance}
+                            urgency={task.urgency_effective}
+                            meaningfulness={task.meaningfulness}
+                        />
                         <PriorityBadge priority={task.priority} />
                         {task.parent_task && (
                             <span className="flex items-center">

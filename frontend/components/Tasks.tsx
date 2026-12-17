@@ -559,6 +559,22 @@ const Tasks: React.FC = () => {
         { value: 'due_date:asc', label: t('sort.due_date', 'Due Date') },
         { value: 'name:asc', label: t('sort.name', 'Name') },
         { value: 'priority:desc', label: t('sort.priority', 'Priority') },
+        {
+            value: 'priority_score:desc',
+            label: t('sort.priority_score', 'Priority score'),
+        },
+        {
+            value: 'importance:desc',
+            label: t('sort.importance', 'Importance'),
+        },
+        {
+            value: 'urgency_effective:desc',
+            label: t('sort.urgency', 'Urgency'),
+        },
+        {
+            value: 'meaningfulness:desc',
+            label: t('sort.meaningfulness', 'Meaningfulness'),
+        },
         { value: 'status:desc', label: t('sort.status', 'Status') },
         { value: 'created_at:desc', label: t('sort.created_at', 'Created At') },
         { value: 'custom:asc', label: t('sort.custom', 'Custom') },

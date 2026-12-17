@@ -11,6 +11,8 @@ export interface ApiKeySummary {
     last_used_at: string | null;
     expires_at: string | null;
     revoked_at: string | null;
+    // The key is for an AI agent: AI rules and the AI audit log apply.
+    ai_agent?: boolean;
 }
 
 export interface CreateApiKeyResponse {
@@ -32,6 +34,7 @@ export async function fetchApiKeys(): Promise<ApiKeySummary[]> {
 export async function createApiKey(payload: {
     name: string;
     expires_at?: string | null;
+    ai_agent?: boolean;
 }): Promise<CreateApiKeyResponse> {
     const response = await fetch(getApiPath('profile/api-keys'), {
         method: 'POST',

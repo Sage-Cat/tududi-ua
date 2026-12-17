@@ -23,6 +23,8 @@ interface ApiKeysTabProps {
     onRequestDelete: (apiKey: ApiKeySummary) => void;
     onUpdateNewName: (value: string) => void;
     onUpdateNewExpiration: (value: string) => void;
+    newApiKeyAiAgent?: boolean;
+    onUpdateNewAiAgent?: (value: boolean) => void;
     getApiKeyStatus: (apiKey: ApiKeySummary) => {
         label: string;
         className: string;
@@ -47,6 +49,8 @@ const ApiKeysTab: React.FC<ApiKeysTabProps> = ({
     onRequestDelete,
     onUpdateNewName,
     onUpdateNewExpiration,
+    newApiKeyAiAgent = false,
+    onUpdateNewAiAgent,
     getApiKeyStatus,
     formatDateTime,
     isCreatingApiKey,
@@ -135,6 +139,24 @@ const ApiKeysTab: React.FC<ApiKeysTabProps> = ({
                     </button>
                 </div>
             </div>
+            {onUpdateNewAiAgent && (
+                <label className="mt-3 flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
+                    <input
+                        type="checkbox"
+                        className="mt-0.5"
+                        checked={newApiKeyAiAgent}
+                        onChange={(event) =>
+                            onUpdateNewAiAgent(event.target.checked)
+                        }
+                    />
+                    <span>
+                        {t(
+                            'profile.apiKeys.aiAgentLabel',
+                            'For an AI agent: it cannot delete, lock priorities or move hard deadlines, and its changes are logged. MCP clients always get these rules.'
+                        )}
+                    </span>
+                </label>
+            )}
 
             {generatedApiToken && (
                 <div className="mt-4 p-4 bg-green-50 dark:bg-green-900/40 border border-green-200 dark:border-green-700 rounded-md">
@@ -227,6 +249,14 @@ const ApiKeysTab: React.FC<ApiKeysTabProps> = ({
                                             <td className="px-4 py-3">
                                                 <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                                     {key.name}
+                                                    {key.ai_agent && (
+                                                        <span className="ml-2 rounded bg-violet-100 px-1.5 text-[10px] font-medium text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">
+                                                            {t(
+                                                                'profile.apiKeys.aiAgentBadge',
+                                                                'AI agent'
+                                                            )}
+                                                        </span>
+                                                    )}
                                                 </div>
                                                 <div className="text-xs text-gray-500 dark:text-gray-400">
                                                     {t(
@@ -307,7 +337,7 @@ const ApiKeysTab: React.FC<ApiKeysTabProps> = ({
                                                                 key.id ||
                                                             Boolean(
                                                                 pendingDeleteId ===
-                                                                    key.id
+                                                                key.id
                                                             )
                                                         }
                                                         className={`inline-flex items-center justify-center px-3 py-1.5 rounded-md border text-xs font-medium ${
