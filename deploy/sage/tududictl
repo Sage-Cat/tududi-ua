@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+# Manage the personal tududi deployment (see README.md).
+set -euo pipefail
+umask 077
+
+HERE=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+REPO=$(git -C "$HERE" rev-parse --show-toplevel)
+export TUDUDI_CONFIG_DIR=${TUDUDI_CONFIG_DIR:-$HOME/.config/tududi}
+export TUDUDI_DATA_DIR=${TUDUDI_DATA_DIR:-$HOME/.local/share/tududi}
+COMPOSE_ENV=$TUDUDI_CONFIG_DIR/compose.env
+SERVE_PORT=${TUDUDI_SERVE_PORT:-8443}
+
+die() { printf 'tududictl: %s\n' "$*" >&2; exit 1; }
+
+compose() {
+    [ -f "$COMPOSE_ENV" ] || die "no $COMPOSE_ENV; run: tududictl init"
+    docker compose --project-name tududi --project-directory "$HERE" \
+        --file "$HERE/compose.yaml" --env-file "$COMPOSE_ENV" "$@"
+}
+
+env_get() { # FILE KEY
+    sed -n "s/^$2=//p" "$1" | tail -n 1
+}
+
+env_set() { # FILE KEY VALUE
+    local tmp
+    tmp=$(mktemp "$1.XXXXXX")
+    grep -v "^$2=" "$1" > "$tmp" || true
+    printf '%s=%s\n' "$2" "$3" >> "$tmp"
+    mv "$tmp" "$1"
+}
+
+port() { env_get "$COMPOSE_ENV" TUDUDI_PORT || true; }
+
+wait_healthy() {
+    local url="http://127.0.0.1:$(port)/api/health"
+    for _ in $(seq 1 60); do
+        if curl -fsS -o /dev/null "$url"; then
+            echo "healthy: $url"
+            return 0
+        fi
+        sleep 2
+    done
+    die "no answer from $url after 120 s; see: tududictl logs tududi"
+}
+
+cmd_init() {
+    mkdir -p "$TUDUDI_CONFIG_DIR" "$TUDUDI_DATA_DIR/uploads" \
+        "$TUDUDI_DATA_DIR/backups/db" "$TUDUDI_DATA_DIR/backups/app"
+    chmod 700 "$TUDUDI_CONFIG_DIR" "$TUDUDI_DATA_DIR"
+    if [ ! -f "$COMPOSE_ENV" ]; then
+        {
+            echo "DB_PASSWORD=$(openssl rand -hex 24)"
+            echo "TUDUDI_IMAGE_TAG="
+            echo "TUDUDI_PORT=3020"
+            echo "BACKUP_KEEP_DAYS=14"
+            echo "TUDUDI_UID=$(id -u)"
+            echo "TUDUDI_GID=$(id -g)"
+        } > "$COMPOSE_ENV"
+        echo "created $COMPOSE_ENV"
+    fi
+    local app_env=$TUDUDI_CONFIG_DIR/tududi.env
+    if [ ! -f "$app_env" ]; then
+        [ -n "${TUDUDI_ADMIN_EMAIL:-}" ] || die 'set TUDUDI_ADMIN_EMAIL for the first init'
+        [ -n "${TUDUDI_PUBLIC_URL:-}" ] || die 'set TUDUDI_PUBLIC_URL for the first init'
+        sed -e "s|@ADMIN_EMAIL@|$TUDUDI_ADMIN_EMAIL|" \
+            -e "s|@PUBLIC_URL@|$TUDUDI_PUBLIC_URL|g" \
+            -e "s|@ADMIN_PASSWORD@|$(openssl rand -base64 18 | tr -d '/+=')|" \
+            -e "s|@SESSION_SECRET@|$(openssl rand -hex 64)|" \
+            -e "s|@ENCRYPTION_KEY@|$(openssl rand -hex 32)|" \
+            -e "s|@UID@|$(id -u)|" -e "s|@GID@|$(id -g)|" \
+            "$HERE/tududi.env.template" > "$app_env"
+        echo "created $app_env (initial admin password inside)"
+    fi
+}
+
+# Builds the image from a commit (HEAD by default), never from the working
+# tree, so a tag always names exactly what is inside.
+cmd_build() {
+    local ref=${1:-HEAD} commit tag ctx
+    if [ "$ref" = HEAD ]; then
+        git -C "$REPO" diff --quiet HEAD -- ||
+            echo 'note: uncommitted changes are not part of the image' >&2
+    fi
+    commit=$(git -C "$REPO" rev-parse --verify "$ref^{commit}") || die "unknown commit: $ref"
+    tag=${commit:0:12}
+    ctx=$(mktemp -d)
+    # Files in the image must stay world-readable: the container user is
+    # remapped to PUID at start.
+    git -C "$REPO" archive --format=tar "$commit" | (umask 022 && tar -x -C "$ctx")
+    # The Ubuntu docker.io package has no buildx, and the classic builder
+    # cannot expand $BUILDPLATFORM; the build runs on this host's platform.
+    sed -i 's/^FROM --platform=\$BUILDPLATFORM /FROM /' "$ctx/Dockerfile"
+    if ! docker build --tag "tududi-sage:$tag" \
+        --label "org.opencontainers.image.revision=$commit" "$ctx"; then
+        rm -rf "$ctx"
+        die "build of $commit failed"
+    fi
+    rm -rf "$ctx"
+    echo "built tududi-sage:$tag"
+}
+
+cmd_backup() {
+    local file
+    file=$TUDUDI_DATA_DIR/backups/db/tududi-$(date -u +%Y%m%dT%H%M%SZ)-${1:-manual}.sql.gz
+    compose exec -T db pg_dump -U tududi --no-owner --no-acl tududi | gzip > "$file.part"
+    mv "$file.part" "$file"
+    echo "backup written: $file"
+}
+
+cmd_deploy() {
+    local tag=${1:-$(git -C "$REPO" rev-parse --short=12 HEAD)}
+    docker image inspect "tududi-sage:$tag" > /dev/null 2>&1 || die "no image tududi-sage:$tag; run: tududictl build"
+    if [ -n "$(compose ps --status running --quiet db 2>/dev/null)" ]; then
+        cmd_backup "before-$tag"
+    fi
+    env_set "$COMPOSE_ENV" TUDUDI_IMAGE_TAG "$tag"
+    compose up -d --remove-orphans
+    wait_healthy
+}
+
+cmd_restore() {
+    local file=${1:-} confirm=${2:-}
+    [ -f "$file" ] || die 'usage: tududictl restore FILE.sql.gz --yes'
+    [ "$confirm" = --yes ] || die 'restore replaces the live database; repeat with --yes'
+    cmd_backup before-restore
+    compose stop tududi backup
+    compose exec -T db psql -U tududi -d postgres -v ON_ERROR_STOP=1 \
+        -c 'DROP DATABASE tududi WITH (FORCE)' -c 'CREATE DATABASE tududi OWNER tududi'
+    gunzip -c "$file" | compose exec -T db psql -U tududi -d tududi -v ON_ERROR_STOP=1 -q > /dev/null
+    compose up -d
+    wait_healthy
+}
+
+# Restores a dump into a scratch database and prints row counts, leaving the
+# live database alone.
+cmd_restore_check() {
+    local file=${1:-}
+    [ -f "$file" ] || die 'usage: tududictl restore-check FILE.sql.gz'
+    compose exec -T db psql -U tududi -d postgres -q -v ON_ERROR_STOP=1 \
+        -c 'DROP DATABASE IF EXISTS tududi_restore_check' -c 'CREATE DATABASE tududi_restore_check'
+    gunzip -c "$file" | compose exec -T db psql -U tududi -d tududi_restore_check -v ON_ERROR_STOP=1 -q > /dev/null
+    for db in tududi tududi_restore_check; do
+        printf '%s: ' "$db"
+        compose exec -T db psql -U tududi -d "$db" -At -c \
+            "SELECT 'users=' || (SELECT count(*) FROM users) || ' areas=' || (SELECT count(*) FROM areas) || ' projects=' || (SELECT count(*) FROM projects) || ' tasks=' || (SELECT count(*) FROM tasks)"
+    done
+    compose exec -T db psql -U tududi -d postgres -q -c 'DROP DATABASE tududi_restore_check'
+}
+
+cmd_serve() {
+    case ${1:-} in
+        on) tailscale serve --bg --https="$SERVE_PORT" "http://127.0.0.1:$(port)" ;;
+        off) tailscale serve --https="$SERVE_PORT" off ;;
+        *) tailscale serve status ;;
+    esac
+}
+
+usage() {
+    cat <<'EOF'
+usage: tududictl COMMAND
+  init                 create ~/.config/tududi and data directories (once)
+  build [REF]          build tududi-sage:<commit> from a commit (HEAD)
+  deploy [TAG]         back up, switch to an image tag and start
+  up | down | restart  start, stop or restart the stack
+  ps | logs [SERVICE]  show containers or follow logs
+  health               check the local health endpoint
+  backup               write a database dump now
+  restore FILE --yes   replace the live database with a dump
+  restore-check FILE   restore a dump into a scratch database and compare
+  serve [on|off]       show, publish or withdraw the tailnet HTTPS address
+EOF
+}
+
+case ${1:-} in
+    init) cmd_init ;;
+    build) shift; cmd_build "$@" ;;
+    deploy) shift; cmd_deploy "$@" ;;
+    up) compose up -d; wait_healthy ;;
+    down) compose down ;;
+    restart) compose restart; wait_healthy ;;
+    ps) compose ps ;;
+    logs) shift; compose logs --tail 200 -f "$@" ;;
+    health) curl -fsS "http://127.0.0.1:$(port)/api/health"; echo ;;
+    backup) cmd_backup ;;
+    restore) shift; cmd_restore "$@" ;;
+    restore-check) shift; cmd_restore_check "$@" ;;
+    serve) shift; cmd_serve "$@" ;;
+    *) usage; exit 2 ;;
+esac

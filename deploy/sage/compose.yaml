@@ -1,0 +1,105 @@
+# Personal tududi deployment on sage-pc.
+#
+# Run through ./tududictl, which passes the private settings from
+# ~/.config/tududi (TUDUDI_CONFIG_DIR) and never needs a .env in this tree.
+#
+# - The app listens on 127.0.0.1 only; Tailscale Serve publishes it to the
+#   tailnet over HTTPS (see README.md).
+# - PostgreSQL is not published at all.
+# - The backup service writes a nightly pg_dump to TUDUDI_DATA_DIR/backups/db.
+
+name: tududi
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: '5'
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tududi
+      POSTGRES_USER: tududi
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is missing from compose.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tududi -d tududi']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    logging: *logging
+    networks: [internal]
+    mem_limit: 512m
+
+  tududi:
+    image: tududi-sage:${TUDUDI_IMAGE_TAG:?TUDUDI_IMAGE_TAG is missing from compose.env}
+    pull_policy: never
+    env_file:
+      - path: ${TUDUDI_CONFIG_DIR:?run through tududictl}/tududi.env
+        format: raw
+    environment:
+      DATABASE_URL: postgres://tududi:${DB_PASSWORD}@db:5432/tududi
+      TZ: Europe/Kyiv
+    volumes:
+      - ${TUDUDI_DATA_DIR:?run through tududictl}/uploads:/app/uploads
+      - ${TUDUDI_DATA_DIR}/backups/app:/app/backups
+    ports:
+      - 127.0.0.1:${TUDUDI_PORT:-3020}:3002
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+    networks: [internal, egress]
+    mem_limit: 1g
+
+  backup:
+    image: postgres:16-alpine
+    # Dumps belong to the host user, who restores them.
+    user: ${TUDUDI_UID:-1000}:${TUDUDI_GID:-1000}
+    environment:
+      PGHOST: db
+      PGDATABASE: tududi
+      PGUSER: tududi
+      PGPASSWORD: ${DB_PASSWORD}
+      KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ${TUDUDI_DATA_DIR}/backups/db:/backups
+    entrypoint:
+      - sh
+      - -c
+      - |
+        umask 077
+        # The first dump waits until tududi has created its schema.
+        sleep 600
+        while true; do
+          file=/backups/tududi-$$(date -u +%Y%m%dT%H%M%SZ).sql.gz
+          if pg_dump --no-owner --no-acl | gzip > "$$file.part"; then
+            mv "$$file.part" "$$file" && echo "backup written: $$file"
+          else
+            rm -f "$$file.part"; echo 'backup failed' >&2
+          fi
+          find /backups -name 'tududi-*.sql.gz' -mtime +$$KEEP_DAYS -delete
+          sleep 86400
+        done
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+    networks: [internal]
+    mem_limit: 256m
+
+networks:
+  # No outside access for the database and the backup job.
+  internal:
+    internal: true
+  # tududi itself may reach the internet (web push, calendar feeds).
+  egress: {}
+
+volumes:
+  pgdata:
