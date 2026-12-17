@@ -148,6 +148,27 @@ cmd_restore_check() {
     compose exec -T db psql -U tududi -d postgres -q -c 'DROP DATABASE tududi_restore_check'
 }
 
+# Creates the areas, projects and saved views (no tasks); idempotent.
+cmd_seed() {
+    compose exec -T tududi sh -c 'cat > /tmp/seed-structure.js && node /tmp/seed-structure.js; rc=$?; rm -f /tmp/seed-structure.js; exit $rc' \
+        < "$HERE/scripts/seed-structure.js" | sed -n 's/^SEED://p'
+}
+
+# Creates an API key for an AI agent and stores it, never printing it.
+cmd_ai_key() {
+    local name=${1:-} file out
+    [ -n "$name" ] || die 'usage: tududictl ai-key NAME'
+    case $name in *[!A-Za-z0-9._-]*) die 'NAME may use letters, digits, dot, dash and underscore' ;; esac
+    file=$TUDUDI_CONFIG_DIR/ai-keys/$name.token
+    [ ! -e "$file" ] || die "$file exists; revoke the old key in Profile > API keys and remove the file first"
+    mkdir -p "$TUDUDI_CONFIG_DIR/ai-keys"
+    out=$(compose exec -T tududi sh -c 'cat > /tmp/ai-key.js && node /tmp/ai-key.js "$1"; rc=$?; rm -f /tmp/ai-key.js; exit $rc' sh "$name" \
+        < "$HERE/scripts/ai-key.js")
+    printf '%s\n' "$out" | sed -n 's/^TOKEN://p' > "$file"
+    [ -s "$file" ] || { rm -f "$file"; die 'no key created'; }
+    echo "AI key $name (id $(printf '%s\n' "$out" | sed -n 's/^KEYID://p')) stored in $file"
+}
+
 cmd_serve() {
     case ${1:-} in
         on) tailscale serve --bg --https="$SERVE_PORT" "http://127.0.0.1:$(port)" ;;
@@ -169,6 +190,8 @@ usage: tududictl COMMAND
   restore FILE --yes   replace the live database with a dump
   restore-check FILE   restore a dump into a scratch database and compare
   serve [on|off]       show, publish or withdraw the tailnet HTTPS address
+  seed                 create the areas, projects and saved views (no tasks)
+  ai-key NAME          create an API key for an AI agent, stored in ai-keys/
 EOF
 }
 
@@ -186,5 +209,7 @@ case ${1:-} in
     restore) shift; cmd_restore "$@" ;;
     restore-check) shift; cmd_restore_check "$@" ;;
     serve) shift; cmd_serve "$@" ;;
+    seed) cmd_seed ;;
+    ai-key) shift; cmd_ai_key "$@" ;;
     *) usage; exit 2 ;;
 esac
