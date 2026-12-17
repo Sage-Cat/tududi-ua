@@ -3,6 +3,7 @@
 // Creates the life areas, their projects and a few saved views for the
 // account named by TUDUDI_USER_EMAIL. Safe to run again: existing items are
 // matched by name and left as they are. Creates no tasks and no goals.
+// An account still on UTC gets the container's TZ (Europe/Kyiv).
 // Run inside the app container: tududictl seed
 
 const { User, Area, Project, View } = require('/app/backend/models');
@@ -35,7 +36,11 @@ async function main() {
     const email = process.env.TUDUDI_USER_EMAIL;
     const user = email && (await User.findOne({ where: { email } }));
     if (!user) throw new Error('No user for TUDUDI_USER_EMAIL');
-    const created = { areas: 0, projects: 0, views: 0 };
+    const created = { areas: 0, projects: 0, views: 0, timezone: null };
+    if (process.env.TZ && (!user.timezone || user.timezone === 'UTC')) {
+        await user.update({ timezone: process.env.TZ });
+        created.timezone = process.env.TZ;
+    }
 
     for (const [areaName, projects] of Object.entries(STRUCTURE)) {
         let area = await Area.findOne({ where: { user_id: user.id, name: areaName } });
