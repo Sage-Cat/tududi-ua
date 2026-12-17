@@ -107,7 +107,7 @@ describe('MCP Controller', () => {
             await controller.listMcpTools({}, res);
 
             const result = res.json.mock.calls[0][0];
-            expect(result.tools).toHaveLength(9);
+            expect(result.tools).toHaveLength(10);
 
             const categories = result.tools.map((t) => t.category);
             expect(categories).toContain('Tasks');
@@ -119,6 +119,7 @@ describe('MCP Controller', () => {
             expect(categories).toContain('Notes');
             expect(categories).toContain('Tags');
             expect(categories).toContain('Misc');
+            expect(categories).toContain('Priority & planning');
         });
 
         it('should list task tools', async () => {

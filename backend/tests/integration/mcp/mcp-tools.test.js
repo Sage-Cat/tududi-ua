@@ -64,6 +64,18 @@ function getToolContent(response) {
 }
 
 describe('MCP Tools Integration', () => {
+    // MCP clients count as AI clients, which lose the delete tools unless the
+    // instance allows them; these tests cover those tools as well.
+    const allowDelete = process.env.TUDUDI_AI_ALLOW_DELETE;
+    beforeAll(() => {
+        process.env.TUDUDI_AI_ALLOW_DELETE = 'true';
+    });
+    afterAll(() => {
+        if (allowDelete === undefined)
+            delete process.env.TUDUDI_AI_ALLOW_DELETE;
+        else process.env.TUDUDI_AI_ALLOW_DELETE = allowDelete;
+    });
+
     let user, apiTokenValue;
 
     async function createApiToken(userId) {
