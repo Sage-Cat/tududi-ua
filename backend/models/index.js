@@ -37,6 +37,7 @@ const Backup = require('./backup')(sequelize);
 const OIDCIdentity = require('./oidc_identity')(sequelize);
 const OIDCStateNonce = require('./oidc_state_nonce')(sequelize);
 const AuthAuditLog = require('./auth_audit_log')(sequelize);
+const AiAuditLog = require('./ai_audit_log')(sequelize);
 const CalDAVCalendar = require('./caldav_calendar')(sequelize);
 const CalDAVSyncState = require('./caldav_sync_state')(sequelize);
 const CalDAVOccurrenceOverride = require('./caldav_occurrence_override')(
@@ -330,6 +331,7 @@ OIDCIdentity.belongsTo(User, { foreignKey: 'user_id', as: 'User' });
 
 // Auth audit log associations
 AuthAuditLog.belongsTo(User, { foreignKey: 'user_id', as: 'User' });
+AiAuditLog.belongsTo(User, { foreignKey: 'user_id', as: 'User' });
 
 // CalDAV associations
 User.hasMany(CalDAVCalendar, { foreignKey: 'user_id', as: 'CalDAVCalendars' });
@@ -665,6 +667,7 @@ module.exports = {
     OIDCIdentity,
     OIDCStateNonce,
     AuthAuditLog,
+    AiAuditLog,
     CalDAVCalendar,
     CalDAVSyncState,
     CalDAVOccurrenceOverride,

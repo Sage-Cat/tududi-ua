@@ -1,6 +1,7 @@
 'use strict';
 
 const { handleMcpHttpRequest } = require('./httpTransport');
+const { registerLifeTools } = require('./tools/lifeTools');
 
 /**
  * Get MCP configuration for Claude Desktop
@@ -174,6 +175,14 @@ async function listMcpTools(req, res) {
             tools: ['search'],
         },
     ];
+
+    const lifeTools = [];
+    registerLifeTools(null, { userId: null, user: {} }, lifeTools);
+    tools.push({
+        category: 'Priority & planning',
+        count: lifeTools.length,
+        tools: lifeTools.map((tool) => tool.name),
+    });
 
     res.json({ tools });
 }

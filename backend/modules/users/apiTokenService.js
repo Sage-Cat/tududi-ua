@@ -56,6 +56,7 @@ const serializeApiToken = (tokenInstance) => {
         last_used_at: tokenJson.last_used_at,
         expires_at: tokenJson.expires_at,
         revoked_at: tokenJson.revoked_at,
+        ai_agent: tokenJson.abilities?.actor === 'ai',
     };
 };
 

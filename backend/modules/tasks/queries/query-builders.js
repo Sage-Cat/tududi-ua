@@ -267,6 +267,23 @@ async function filterTasksByParams(
         case 'waiting':
             whereClause.status = Task.STATUS.WAITING;
             break;
+        case 'overdue':
+            // Open tasks whose due moment has passed.
+            whereClause.status = {
+                [Op.notIn]: [
+                    Task.STATUS.DONE,
+                    Task.STATUS.ARCHIVED,
+                    Task.STATUS.CANCELLED,
+                ],
+            };
+            whereClause.due_date = { [Op.lt]: new Date() };
+            break;
+        case 'backlog':
+            // Captured but neither started, planned, waiting nor scheduled.
+            whereClause.status = Task.STATUS.NOT_STARTED;
+            whereClause.due_date = null;
+            whereClause.recurring_parent_id = null;
+            break;
         case 'all':
             if (params.status === 'done' || params.status === 'completed') {
                 whereClause.status = {
@@ -321,6 +338,22 @@ async function filterTasksByParams(
         whereClause.priority = Task.getPriorityValue(params.priority);
     }
 
+    // Three-dimensional priority filters (modules/priority).
+    const PRIORITY_MINIMUMS = {
+        min_score: 'priority_score',
+        importance_min: 'importance',
+        urgency_min: 'urgency_effective',
+        meaningfulness_min: 'meaningfulness',
+    };
+    for (const [param, column] of Object.entries(PRIORITY_MINIMUMS)) {
+        if (params[param] === undefined || params[param] === '') continue;
+        const value = Number(params[param]);
+        if (!Number.isFinite(value)) {
+            throw new Error(`${param} must be a number.`);
+        }
+        whereClause[column] = { [Op.gte]: value };
+    }
+
     let orderClause = [['created_at', 'DESC']];
 
     if (params.type === 'inbox') {
@@ -339,6 +372,17 @@ async function filterTasksByParams(
             'status',
             'due_date',
             'completed_at',
+            'priority_score',
+            'importance',
+            'urgency_effective',
+            'meaningfulness',
+        ];
+        const nullsLastColumns = [
+            'due_date',
+            'priority_score',
+            'importance',
+            'urgency_effective',
+            'meaningfulness',
         ];
 
         if (!allowedColumns.includes(orderColumn)) {
@@ -347,10 +391,10 @@ async function filterTasksByParams(
 
         if (orderColumn === 'custom') {
             orderClause = customOrderClause(userId);
-        } else if (orderColumn === 'due_date') {
-            // Undated tasks always sort after dated ones, whichever direction
+        } else if (nullsLastColumns.includes(orderColumn)) {
+            // Undated or unrated tasks always sort last, whichever direction
             orderClause = [
-                ['due_date', `${orderDirection.toUpperCase()} NULLS LAST`],
+                [orderColumn, `${orderDirection.toUpperCase()} NULLS LAST`],
             ];
         } else {
             orderClause = [[orderColumn, orderDirection.toUpperCase()]];

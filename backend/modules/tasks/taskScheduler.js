@@ -38,6 +38,7 @@ const getCronExpression = (frequency) => {
         account_lifecycle: '0 3 * * *',
         webhook_deliveries: '* * * * *',
         webhook_summaries: '*/5 * * * *',
+        priority_refresh: '7 * * * *',
     };
     return expressions[frequency];
 };
@@ -70,6 +71,10 @@ const runJob = async (frequency) => {
     } else if (frequency === 'webhook_summaries') {
         const { sendDueSummaries } = require('../webhooks/summary');
         await sendDueSummaries();
+    } else if (frequency === 'priority_refresh') {
+        // Urgency follows the clock: refresh the stored scores hourly.
+        const { recalculateAll } = require('../priority/service');
+        await recalculateAll();
     } else {
         await processSummariesForFrequency(frequency);
     }
@@ -101,6 +106,7 @@ const createJobEntries = () => {
         'account_lifecycle',
         'webhook_deliveries',
         'webhook_summaries',
+        'priority_refresh',
     ];
 
     return frequencies.map((frequency) => {

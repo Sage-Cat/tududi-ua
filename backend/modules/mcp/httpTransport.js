@@ -9,6 +9,7 @@ const {
     ListToolsRequestSchema,
 } = require('@modelcontextprotocol/sdk/types.js');
 const { registerAllTools } = require('./toolRegistry');
+const { actorFromRequest } = require('../ai-audit/actor');
 
 /**
  * Handle MCP HTTP request
@@ -20,6 +21,8 @@ async function handleMcpHttpRequest(req, res, user) {
         const context = {
             userId: user.id,
             user: user,
+            // Every MCP client is treated as an AI client (see ai-audit).
+            actor: actorFromRequest(req, { channel: 'mcp' }),
         };
 
         // Initialize MCP server

@@ -196,6 +196,12 @@ module.exports = (sequelize) => {
                     },
                 },
             },
+            // Weights, thresholds and urgency rules of the three-dimensional
+            // priority (modules/priority); null means the defaults.
+            priority_settings: {
+                type: DataTypes.JSON,
+                allowNull: true,
+            },
             notification_preferences: {
                 type: DataTypes.JSON,
                 allowNull: true,

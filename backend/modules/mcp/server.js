@@ -46,6 +46,13 @@ async function startMcpServer() {
             userId: user.id,
             user: user,
             apiToken: tokenRecord,
+            actor: {
+                kind: 'ai',
+                channel: 'mcp',
+                credential_type: 'api_token',
+                credential_id: tokenRecord.id,
+                client_name: tokenRecord.name,
+            },
         };
 
         // Initialize MCP server

@@ -56,6 +56,7 @@ const secretCipher = require('../shared/crypto/secretCipher');
 const { isAdmin } = require('./rolesService');
 const { uid: generateUid } = require('../utils/uid');
 const packageJson = require('../../package.json');
+const { importedPriorityFields } = require('../modules/priority/service');
 
 const FORMAT = 2;
 
@@ -1142,6 +1143,7 @@ async function importOwnData(
                     reminder_at: task.reminder_at,
                     estimated_minutes: task.estimated_minutes ?? null,
                     priority: toPriority(task.priority),
+                    ...importedPriorityFields(task),
                     // Before 1.10 a check-in marked a habit done, which hides
                     // it from every task list; habits are never done (#2088).
                     status:

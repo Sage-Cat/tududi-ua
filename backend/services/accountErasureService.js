@@ -33,6 +33,7 @@ const {
     Backup,
     OIDCIdentity,
     AuthAuditLog,
+    AiAuditLog,
     CalDAVCalendar,
     CalDAVSyncState,
     CalDAVOccurrenceOverride,
@@ -376,6 +377,7 @@ async function eraseUserAccount(userId, { beforeErase } = {}) {
         await Backup.destroy(byUser);
         await OIDCIdentity.destroy(byUser);
         await AuthAuditLog.destroy(byUser);
+        await AiAuditLog.destroy(byUser);
         await UserRecoveryCode.destroy(byUser);
         await UserMfa.destroy(byUser);
         await UsageCounter.destroy(byUser);

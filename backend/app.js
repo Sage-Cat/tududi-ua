@@ -453,6 +453,9 @@ const peopleModule = require('./modules/people');
 const membersModule = require('./modules/members');
 const templatesModule = require('./modules/templates');
 const reportsModule = require('./modules/reports');
+const aiAuditModule = require('./modules/ai-audit');
+const priorityModule = require('./modules/priority');
+const planningModule = require('./modules/planning');
 const everyoneModule = require('./modules/everyone');
 const roadmapModule = require('./modules/roadmap');
 const groupsModule = require('./modules/groups');
@@ -562,6 +565,9 @@ const registerApiRoutes = (basePath) => {
     // account has a subscription; billing, the profile and data export stay
     // open. A no-op unless TUDUDI_REQUIRE_SUBSCRIPTION is set.
     app.use(basePath, requireSubscription);
+    // Marks AI clients, keeps them away from what they may not change and
+    // audits their writes (modules/ai-audit).
+    app.use(basePath, aiAuditModule.aiActorMiddleware);
     app.use(basePath, tasksModule.routes);
     app.use(basePath, commentsModule.routes);
     app.use(basePath, habitsModule.routes);
@@ -595,6 +601,9 @@ const registerApiRoutes = (basePath) => {
     app.use(basePath, membersModule.routes);
     app.use(basePath, templatesModule.routes);
     app.use(basePath, reportsModule.routes);
+    app.use(basePath, priorityModule.routes);
+    app.use(basePath, planningModule.routes);
+    app.use(basePath, aiAuditModule.routes);
     app.use(basePath, everyoneModule.routes);
     app.use(basePath, roadmapModule.routes);
     app.use(basePath, groupsModule.routes);

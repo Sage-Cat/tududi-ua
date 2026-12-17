@@ -47,6 +47,64 @@ const {
     computeTaskMetrics,
 } = require('../../tasks/queries/metrics-computation');
 const { filterTasksByParams } = require('../../tasks/queries/query-builders');
+const priorityService = require('../../priority/service');
+
+// MCP clients are AI clients unless a transport says otherwise.
+const actorOf = (context) => context.actor || { kind: 'ai', channel: 'mcp' };
+
+// Three-dimensional priority fields accepted by create_task and update_task.
+// priority_locked is deliberately missing: only the user locks a priority.
+const priorityInputSchemaProperties = {
+    importance: {
+        type: ['integer', 'null'],
+        minimum: 0,
+        maximum: 5,
+        description:
+            'Importance 0-5: consequences of completing or neglecting the task. null clears it.',
+    },
+    urgency: {
+        type: ['integer', 'null'],
+        minimum: 0,
+        maximum: 5,
+        description:
+            'Urgency 0-5 set by hand. With urgency_mode "auto" the deadline-derived urgency counts when it is higher.',
+    },
+    meaningfulness: {
+        type: ['integer', 'null'],
+        minimum: 0,
+        maximum: 5,
+        description:
+            'Meaningfulness 0-5: contribution to long-term goals, values and the desired future.',
+    },
+    urgency_mode: {
+        type: 'string',
+        enum: ['auto', 'manual'],
+        description:
+            'auto (default): urgency also follows the due date and estimate; manual: only the set value counts.',
+    },
+    hard_deadline: {
+        type: 'boolean',
+        description:
+            'The due date is a hard commitment. Set only when the user says so; AI cannot move it afterwards.',
+    },
+    is_critical: {
+        type: 'boolean',
+        description:
+            'Explicit critical override (score 100). Only when the user asks, with user_confirmed=true.',
+    },
+    priority_override: {
+        type: ['integer', 'null'],
+        minimum: 0,
+        maximum: 100,
+        description:
+            'Explicit score override 0-100 (null clears). Only when the user asks, with user_confirmed=true.',
+    },
+    user_confirmed: {
+        type: 'boolean',
+        description:
+            'true only when the user explicitly approved this exact priority change. Recorded in the AI audit log.',
+    },
+};
 
 const RECURRENCE_TYPES = [
     'none',
@@ -455,6 +513,7 @@ function registerTaskTools(server, context, tools) {
                     description: 'Array of tag names',
                 },
                 ...recurrenceInputSchemaProperties,
+                ...priorityInputSchemaProperties,
             },
             required: ['name'],
         },
@@ -560,6 +619,17 @@ function registerTaskTools(server, context, tools) {
                 );
             }
 
+            Object.assign(
+                taskData,
+                priorityService.resolvePriorityChange({
+                    actor: actorOf(context),
+                    task: null,
+                    body: params,
+                    nextAttrs: taskData,
+                    userConfirmed: params.user_confirmed === true,
+                })
+            );
+
             await entitlements.assertCanCreate(context.userId, 'task');
             const task = await sequelize.transaction(async (transaction) => {
                 const task = await taskRepository.create(taskData, {
@@ -577,6 +647,7 @@ function registerTaskTools(server, context, tools) {
 
                 return task;
             });
+            await priorityService.refreshTasks(task.id, context.user);
 
             const reloadedTask = await taskRepository.findByIdAndUser(
                 task.id,
@@ -713,6 +784,7 @@ function registerTaskTools(server, context, tools) {
                 'Array of tag names to assign (replaces existing tags)',
         },
         ...recurrenceInputSchemaProperties,
+        ...priorityInputSchemaProperties,
     };
 
     tools.push({
@@ -906,6 +978,19 @@ function registerTaskTools(server, context, tools) {
                 );
             }
 
+            // Priority rules and hard deadlines are checked against what the
+            // client asked for, before a completed occurrence moves the date.
+            Object.assign(
+                updates,
+                priorityService.resolvePriorityChange({
+                    actor: actorOf(context),
+                    task,
+                    body: params,
+                    nextAttrs: updates,
+                    userConfirmed: params.user_confirmed === true,
+                })
+            );
+
             // Detect recurrence/template changes before applying the update so
             // future recurring instances get regenerated, matching PATCH /api/task/:uid
             await handleRecurrenceUpdate(task, RECURRENCE_FIELDS, params);
@@ -956,6 +1041,7 @@ function registerTaskTools(server, context, tools) {
                     params.today
                 );
             }
+            await priorityService.refreshTasks(task.id, context.user);
 
             const reloadedTask = await taskRepository.findById(task.id, {
                 include: [
@@ -1139,6 +1225,8 @@ function registerTaskTools(server, context, tools) {
             if (!canWrite) {
                 throw new Error('Access denied');
             }
+
+            priorityService.assertMaySkipOccurrence(actorOf(context), task);
 
             const result = await skipRecurringOccurrence(
                 task,

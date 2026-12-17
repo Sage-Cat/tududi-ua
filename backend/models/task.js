@@ -87,6 +87,74 @@ module.exports = (sequelize) => {
                     max: 6,
                 },
             },
+            // Three-dimensional priority (modules/priority): each 0-5, null
+            // while unrated.
+            importance: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+                validate: { min: 0, max: 5 },
+            },
+            urgency: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+                validate: { min: 0, max: 5 },
+            },
+            meaningfulness: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+                validate: { min: 0, max: 5 },
+            },
+            // auto: urgency is the higher of the set value and the one the
+            // due date gives; manual: only the set value counts.
+            urgency_mode: {
+                type: DataTypes.STRING(10),
+                allowNull: false,
+                defaultValue: 'auto',
+                validate: { isIn: [['auto', 'manual']] },
+            },
+            // A score the user fixed by hand (0-100), replacing the formula.
+            priority_override: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+                validate: { min: 0, max: 100 },
+            },
+            is_critical: {
+                type: DataTypes.BOOLEAN,
+                allowNull: false,
+                defaultValue: false,
+            },
+            // The due date is a hard commitment: AI may not change it.
+            hard_deadline: {
+                type: DataTypes.BOOLEAN,
+                allowNull: false,
+                defaultValue: false,
+            },
+            // AI may not change any priority field while this is set.
+            priority_locked: {
+                type: DataTypes.BOOLEAN,
+                allowNull: false,
+                defaultValue: false,
+            },
+            // Who last set the priority fields: 'user' or 'ai'.
+            priority_source: {
+                type: DataTypes.STRING(10),
+                allowNull: true,
+                validate: { isIn: [['user', 'ai']] },
+            },
+            priority_updated_at: {
+                type: DataTypes.DATE,
+                allowNull: true,
+            },
+            // Derived from the fields above and the clock; kept for sorting
+            // and filtering in SQL and refreshed without touching updated_at.
+            urgency_effective: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+            },
+            priority_score: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+            },
             note: {
                 type: DataTypes.TEXT,
                 allowNull: true,
@@ -369,6 +437,10 @@ module.exports = (sequelize) => {
                 {
                     name: 'tasks_user_completed_at_status_idx',
                     fields: ['user_id', 'completed_at', 'status'],
+                },
+                {
+                    name: 'tasks_user_priority_score_idx',
+                    fields: ['user_id', 'priority_score'],
                 },
             ],
         }

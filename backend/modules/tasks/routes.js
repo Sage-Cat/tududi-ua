@@ -56,6 +56,32 @@ const {
 const { requireQuota } = require('../../middleware/entitlements');
 const { handleCompletionStatus } = require('./operations/completion');
 const { captureOldValues, logTaskChanges } = require('./utils/logging');
+const priorityService = require('../priority/service');
+const { USER_ACTOR } = require('../ai-audit/actor');
+
+// Applies the three-dimensional priority part of a request (and its rules
+// for AI clients) to the attributes about to be saved. Returns an error
+// response when the request is refused.
+function applyPriorityChange(req, res, task, attributes) {
+    try {
+        Object.assign(
+            attributes,
+            priorityService.resolvePriorityChange({
+                actor: req.actor || USER_ACTOR,
+                task,
+                body: req.body,
+                nextAttrs: attributes,
+                userConfirmed: req.body?.user_confirmed === true,
+            })
+        );
+        return null;
+    } catch (error) {
+        if (error.statusCode) {
+            return res.status(error.statusCode).json({ error: error.message });
+        }
+        throw error;
+    }
+}
 const { notifyAssignee } = require('./operations/assignment');
 const { destroyTaskRows } = require('./operations/deletion');
 const {
@@ -449,6 +475,7 @@ router.post(
                 req.currentUser.id,
                 timezone
             );
+            if (applyPriorityChange(req, res, null, taskAttributes)) return;
 
             try {
                 // Fetch parent end date if this is a recurring instance
@@ -529,6 +556,7 @@ router.post(
             }
 
             const task = await taskRepository.create(taskAttributes);
+            await priorityService.refreshTasks(task.id, req.currentUser);
             await updateTaskTags(task, tagsData, req.currentUser.id);
             await createSubtasks(task.id, subtasks, req.currentUser.id);
             if (req.body.today === true) {
@@ -711,6 +739,7 @@ router.patch('/task/:uid', requireTaskWriteAccess, async (req, res) => {
 
         const timezone = getSafeTimezone(req.currentUser.timezone);
         const taskAttributes = buildUpdateAttributes(req.body, task, timezone);
+        if (applyPriorityChange(req, res, task, taskAttributes)) return;
 
         try {
             const finalDeferUntil =
@@ -924,6 +953,7 @@ router.patch('/task/:uid', requireTaskWriteAccess, async (req, res) => {
             tagsData,
             req.currentUser.id
         );
+        await priorityService.refreshTasks(task.id, req.currentUser);
 
         const taskWithAssociations = await taskRepository.findById(task.id, {
             include: TASK_INCLUDES_WITH_SUBTASKS,
@@ -1118,6 +1148,13 @@ router.post(
 
             if (!task) {
                 return res.status(404).json({ error: 'Task not found.' });
+            }
+            try {
+                priorityService.assertMaySkipOccurrence(req.actor, task);
+            } catch (error) {
+                return res
+                    .status(error.statusCode)
+                    .json({ error: error.message });
             }
 
             const result = await skipRecurringOccurrence(

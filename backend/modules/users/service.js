@@ -541,14 +541,17 @@ class UsersService {
     /**
      * Create API key.
      */
-    async createApiKey(userId, name, expires_at) {
+    async createApiKey(userId, name, expires_at, { aiAgent = false } = {}) {
         const validatedName = validateApiKeyName(name);
         const expiresAtDate = validateExpiresAt(expires_at);
 
+        // A key for an AI agent: its requests get the AI rules and audit
+        // (modules/ai-audit).
         const { rawToken, tokenRecord } = await createApiToken({
             userId,
             name: validatedName,
             expiresAt: expiresAtDate,
+            abilities: aiAgent ? { actor: 'ai' } : null,
         });
 
         return {

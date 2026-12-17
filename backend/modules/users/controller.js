@@ -178,11 +178,12 @@ const usersController = {
     async createApiKey(req, res, next) {
         try {
             const userId = requireUserId(req);
-            const { name, expires_at } = req.body || {};
+            const { name, expires_at, ai_agent } = req.body || {};
             const result = await usersService.createApiKey(
                 userId,
                 name,
-                expires_at
+                expires_at,
+                { aiAgent: ai_agent === true }
             );
             res.status(201).json(result);
         } catch (error) {
