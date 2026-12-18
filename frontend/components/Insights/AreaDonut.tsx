@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Project } from '../../entities/Project';
 
 interface Slice {
@@ -40,13 +41,14 @@ function arc(startDeg: number, endDeg: number): string {
 }
 
 const AreaDonut: React.FC<Props> = ({ projects }) => {
+    const { t } = useTranslation();
     const [hovered, setHovered] = useState<number | null>(null);
 
     const slices = useMemo<Slice[]>(() => {
         const map = new Map<string, { color: string; total: number }>();
         projects.forEach((p) => {
             const areaObj = (p as any).Area ?? p.area;
-            const name = areaObj?.name ?? 'No Area';
+            const name = areaObj?.name ?? t('insights.noArea', 'No Area');
             const color: string = areaObj?.color ?? FALLBACK_COLOR;
             const total = p.task_status?.total ?? 0;
             const existing = map.get(name);
@@ -66,7 +68,7 @@ const AreaDonut: React.FC<Props> = ({ projects }) => {
                 color,
                 pct: (total / grand) * 100,
             }));
-    }, [projects]);
+    }, [projects, t]);
 
     const paths = useMemo(() => {
         const result: { d: string; color: string; midAngle: number }[] = [];
@@ -94,7 +96,7 @@ const AreaDonut: React.FC<Props> = ({ projects }) => {
     return (
         <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-xl p-4 shadow-sm h-full flex flex-col">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">
-                Balance
+                {t('insights.balance', 'Balance')}
             </h3>
             <div className="flex-1 flex items-center justify-center min-h-0">
                 <div className="relative w-full">

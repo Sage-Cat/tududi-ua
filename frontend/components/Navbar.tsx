@@ -212,7 +212,10 @@ const Navbar: React.FC<NavbarProps> = ({
                             <button
                                 onClick={() => setIsSidebarOpen(true)}
                                 className="sm:hidden p-2 h-12 w-12 flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                                aria-label="Expand Sidebar"
+                                aria-label={t(
+                                    'navbar.expandSidebar',
+                                    'Expand Sidebar'
+                                )}
                                 data-testid="sidebar-expand"
                             >
                                 <SidebarPanelIcon className="h-7 w-7" />
@@ -278,7 +281,7 @@ const Navbar: React.FC<NavbarProps> = ({
                             {currentUser?.avatar_image ? (
                                 <img
                                     src={getApiPath(currentUser.avatar_image)}
-                                    alt="User Avatar"
+                                    alt={t('navbar.userAvatar', 'User Avatar')}
                                     className="h-8 w-8 rounded-full object-cover border-2 border-green-500"
                                 />
                             ) : (

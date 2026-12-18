@@ -37,7 +37,10 @@ const AdminAiUsagePage: React.FC = () => {
                 setTotalCredits(data.summary.total_credits_used_this_month);
                 setTotal(data.total);
             } catch (err: any) {
-                showErrorToast(err.message || 'Failed to load AI usage');
+                showErrorToast(
+                    err.message ||
+                        t('admin.aiUsage.loadFailed', 'Failed to load AI usage')
+                );
             } finally {
                 setLoading(false);
             }

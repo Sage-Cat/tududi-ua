@@ -17,7 +17,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Tag } from '../../entities/Tag';
 import { Project } from '../../entities/Project';
-import { formatLocalizedDate, parseDateString } from '../../utils/dateUtils';
+import { getIntlLocale, parseDateString } from '../../utils/dateUtils';
 
 export interface InboxDateChip {
     date: string;
@@ -88,7 +88,11 @@ const InboxSelectedChips: React.FC<InboxSelectedChipsProps> = ({
     const formatDateLabel = (chip: InboxDateChip) => {
         const parsed = parseDateString(chip.date);
         const formatted = parsed
-            ? formatLocalizedDate(parsed, 'EEE, MMM d')
+            ? parsed.toLocaleDateString(getIntlLocale(), {
+                  weekday: 'short',
+                  month: 'short',
+                  day: 'numeric',
+              })
             : chip.date;
         const withTime = chip.time ? `${formatted} ${chip.time}` : formatted;
         return chip.recurring

@@ -1,4 +1,5 @@
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ListBulletIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { SortOption } from './SortFilterButton';
 
@@ -33,17 +34,21 @@ const IconSortDropdown: React.FC<IconSortDropdownProps> = ({
     options,
     value,
     onChange,
-    ariaLabel = 'Sort items',
-    title = 'Sort items',
+    ariaLabel: ariaLabelProp,
+    title: titleProp,
     className = '',
     buttonClassName = '',
-    dropdownLabel = 'Sort by',
+    dropdownLabel: dropdownLabelProp,
     align = 'right',
     extraContent,
     footerContent,
     sections = [],
     active = false,
 }) => {
+    const { t } = useTranslation();
+    const ariaLabel = ariaLabelProp ?? t('shared.sortItems', 'Sort items');
+    const title = titleProp ?? t('shared.sortItems', 'Sort items');
+    const dropdownLabel = dropdownLabelProp ?? t('shared.sortBy', 'Sort by');
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 

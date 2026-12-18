@@ -28,6 +28,7 @@ import {
 import { getApiPath } from '../config/paths';
 import { getCsrfToken } from '../utils/csrfService';
 import { isQueuedOfflineResponse } from '../utils/authUtils';
+import { getIntlLocale } from '../utils/dateUtils';
 import { isTaskActive } from '../constants/taskStatus';
 import { openTaskPanel } from '../store/taskPanelStore';
 
@@ -286,7 +287,9 @@ const Tasks: React.FC = () => {
                     setTotalCount(tasksData.tasks?.length || 0);
                 }
             } else {
-                throw new Error('Failed to fetch tasks.');
+                throw new Error(
+                    t('errors.taskFetch', 'Failed to fetch tasks.')
+                );
             }
         } catch (error) {
             setError((error as Error).message);
@@ -407,7 +410,7 @@ const Tasks: React.FC = () => {
             showSuccessToast(taskLink);
         } catch (error) {
             console.error('Error creating task:', error);
-            setError('Error creating task.');
+            setError(t('errors.taskCreate', 'Failed to create task.'));
             throw error;
         }
     };
@@ -452,11 +455,11 @@ const Tasks: React.FC = () => {
             } else {
                 const errorData = await response.json();
                 console.error('Failed to update task:', errorData.error);
-                setError('Failed to update task.');
+                setError(t('errors.taskUpdate', 'Failed to update task.'));
             }
         } catch (error) {
             console.error('Error updating task:', error);
-            setError('Error updating task.');
+            setError(t('errors.taskUpdate', 'Failed to update task.'));
         }
     };
 
@@ -504,11 +507,11 @@ const Tasks: React.FC = () => {
             } else {
                 const errorData = await response.json();
                 console.error('Failed to delete task:', errorData.error);
-                setError('Failed to delete task.');
+                setError(t('errors.taskDelete', 'Failed to delete task.'));
             }
         } catch (error) {
             console.error('Error deleting task:', error);
-            setError('Error deleting task.');
+            setError(t('errors.taskDelete', 'Failed to delete task.'));
         }
     };
 
@@ -634,14 +637,26 @@ const Tasks: React.FC = () => {
                             aria-expanded={isInfoExpanded}
                             aria-label={
                                 isInfoExpanded
-                                    ? 'Collapse info panel'
-                                    : 'Show tasks information'
+                                    ? t(
+                                          'ariaLabels.collapseInfoPanel',
+                                          'Collapse info panel'
+                                      )
+                                    : t(
+                                          'ariaLabels.showTasksInformation',
+                                          'Show tasks information'
+                                      )
                             }
-                            title={isInfoExpanded ? 'Hide info' : 'About Tasks'}
+                            title={
+                                isInfoExpanded
+                                    ? t('ariaLabels.hideInfo', 'Hide info')
+                                    : t('ariaLabels.aboutTasks', 'About Tasks')
+                            }
                         >
                             <InformationCircleIcon className="h-5 w-5 text-blue-500" />
                             <span className="sr-only">
-                                {isInfoExpanded ? 'Hide info' : 'About Tasks'}
+                                {isInfoExpanded
+                                    ? t('ariaLabels.hideInfo', 'Hide info')
+                                    : t('ariaLabels.aboutTasks', 'About Tasks')}
                             </span>
                         </button>
                         {!isUpcomingView && (
@@ -655,20 +670,38 @@ const Tasks: React.FC = () => {
                                 aria-expanded={isSearchExpanded}
                                 aria-label={
                                     isSearchExpanded
-                                        ? 'Collapse search panel'
-                                        : 'Show search input'
+                                        ? t(
+                                              'ariaLabels.collapseSearchPanel',
+                                              'Collapse search panel'
+                                          )
+                                        : t(
+                                              'ariaLabels.showSearchInput',
+                                              'Show search input'
+                                          )
                                 }
                                 title={
                                     isSearchExpanded
-                                        ? 'Hide search'
-                                        : 'Search Tasks'
+                                        ? t(
+                                              'ariaLabels.hideSearch',
+                                              'Hide search'
+                                          )
+                                        : t(
+                                              'ariaLabels.searchTasks',
+                                              'Search Tasks'
+                                          )
                                 }
                             >
                                 <MagnifyingGlassIcon className="h-5 w-5 text-gray-600 dark:text-gray-200" />
                                 <span className="sr-only">
                                     {isSearchExpanded
-                                        ? 'Hide search'
-                                        : 'Search Tasks'}
+                                        ? t(
+                                              'ariaLabels.hideSearch',
+                                              'Hide search'
+                                          )
+                                        : t(
+                                              'ariaLabels.searchTasks',
+                                              'Search Tasks'
+                                          )}
                                 </span>
                             </button>
                         )}
@@ -1027,7 +1060,9 @@ const Tasks: React.FC = () => {
                                                                         <span className="font-medium">
                                                                             {new Date(
                                                                                 project.due_date_at
-                                                                            ).toLocaleDateString()}
+                                                                            ).toLocaleDateString(
+                                                                                getIntlLocale()
+                                                                            )}
                                                                         </span>
                                                                     </div>
                                                                 </div>

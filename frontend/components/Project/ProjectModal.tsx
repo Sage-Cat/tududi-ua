@@ -178,7 +178,8 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
             setError(
                 t(
                     'errors.projectNameTooLong',
-                    `Project name must be ${MAX_NAME_LENGTH} characters or less`
+                    'Project name must be {{max}} characters or less',
+                    { max: MAX_NAME_LENGTH }
                 )
             );
             return;
@@ -202,8 +203,14 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
 
             showSuccessToast(
                 project
-                    ? 'Project updated successfully!'
-                    : 'Project created successfully!'
+                    ? t(
+                          'project.updateSuccess',
+                          'Project updated successfully!'
+                      )
+                    : t(
+                          'project.createSuccess',
+                          'Project created successfully!'
+                      )
             );
             onClose();
         } catch (err) {

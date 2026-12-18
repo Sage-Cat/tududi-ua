@@ -38,7 +38,7 @@ import {
     getTimezonesByRegion,
     getRegionDisplayName,
 } from '../../utils/timezoneUtils';
-import { setUserTimezone } from '../../utils/dateUtils';
+import { setUserTimezone, getIntlLocale } from '../../utils/dateUtils';
 import type { ApiKeySummary } from '../../utils/apiKeysService';
 import {
     fetchApiKeys,
@@ -79,18 +79,22 @@ import type {
     TelegramBotInfo,
     ProfileFormData,
 } from './types';
+import { TFunction } from 'i18next';
 import { useReverify } from '../Auth/useReverify';
 
-const formatFrequency = (frequency: string): string => {
+const formatFrequency = (frequency: string, t: TFunction): string => {
     if (frequency.endsWith('h')) {
         const value = frequency.replace('h', '');
-        return `${value} ${parseInt(value) === 1 ? 'hour' : 'hours'}`;
+        return t('profile.frequency.hours', {
+            count: parseInt(value),
+            defaultValue: '{{count}} hours',
+        });
     } else if (frequency === 'daily') {
-        return '1 day';
+        return t('profile.frequency.daily', '1 day');
     } else if (frequency === 'weekly') {
-        return '1 week';
+        return t('profile.frequency.weekly', '1 week');
     } else if (frequency === 'weekdays') {
-        return 'Weekdays';
+        return t('profile.frequency.weekdays', 'Weekdays');
     }
     return frequency;
 };
@@ -526,7 +530,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         if (Number.isNaN(parsed.getTime())) {
             return value;
         }
-        return parsed.toLocaleString();
+        return parsed.toLocaleString(getIntlLocale());
     };
 
     useEffect(() => {
@@ -791,7 +795,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             setTelegramSetupStatus('success');
 
             const bot = data.bot;
-            let botDisplayName = 'Bot';
+            let botDisplayName = t('profile.telegramBotFallback', 'Bot');
 
             if (bot) {
                 if (bot.first_name && bot.username) {
@@ -990,10 +994,13 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 setProfile({ ...profile, avatar_image: null });
             }
 
-            showSuccessToast('Avatar removed successfully');
+            showSuccessToast(
+                t('profile.avatarRemoved', 'Avatar removed successfully')
+            );
         } catch (error) {
             showErrorToast(
-                (error as Error).message || 'Failed to remove avatar'
+                (error as Error).message ||
+                    t('profile.avatarRemoveFailed', 'Failed to remove avatar')
             );
         }
     };
@@ -1013,7 +1020,10 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
         if (!response.ok) {
             const error = await response.json();
-            throw new Error(error.error || 'Failed to upload avatar');
+            throw new Error(
+                error.error ||
+                    t('profile.avatarUploadFailed', 'Failed to upload avatar')
+            );
         }
 
         const data = await response.json();
@@ -1031,7 +1041,10 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
         if (!response.ok) {
             const error = await response.json();
-            throw new Error(error.error || 'Failed to remove avatar');
+            throw new Error(
+                error.error ||
+                    t('profile.avatarRemoveFailed', 'Failed to remove avatar')
+            );
         }
     };
 
@@ -1079,7 +1092,13 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
             if (!response.ok) {
                 const data = await response.json();
-                throw new Error(data.error || 'Failed to update profile.');
+                throw new Error(
+                    data.error ||
+                        t(
+                            'api.errors.failedToUpdateProfile',
+                            'Failed to update profile.'
+                        )
+                );
             }
 
             const updatedProfile: Profile = await response.json();
@@ -1191,7 +1210,11 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 if (!aiResponse.ok) {
                     const data = await aiResponse.json();
                     throw new Error(
-                        data.error || 'Failed to update AI provider settings.'
+                        data.error ||
+                            t(
+                                'profile.aiSettingsUpdateFailed',
+                                'Failed to update AI provider settings.'
+                            )
                     );
                 }
                 aiSettingsResult = await aiResponse.json();
@@ -1882,7 +1905,9 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                         }))
                                     }
                                     onSendTestSummary={handleSendTestSummary}
-                                    formatFrequency={formatFrequency}
+                                    formatFrequency={(frequency: string) =>
+                                        formatFrequency(frequency, t)
+                                    }
                                 />
 
                                 <KeyboardShortcutsTab

@@ -652,7 +652,15 @@ const ProjectDetails: React.FC = () => {
         showSuccessToast
     );
 
-    if (loading) return <LoadingSpinner message="Loading project details..." />;
+    if (loading)
+        return (
+            <LoadingSpinner
+                message={t(
+                    'project.loadingDetails',
+                    'Loading project details...'
+                )}
+            />
+        );
     if (error) return <ProjectUnavailable reason={error} />;
     if (!project) return <ProjectUnavailable reason="notFound" />;
 
@@ -853,8 +861,14 @@ const ProjectDetails: React.FC = () => {
                                         aria-expanded={isSearchExpanded}
                                         aria-label={
                                             isSearchExpanded
-                                                ? 'Collapse search panel'
-                                                : 'Show search input'
+                                                ? t(
+                                                      'common.hideSearch',
+                                                      'Collapse search panel'
+                                                  )
+                                                : t(
+                                                      'common.showSearch',
+                                                      'Show search input'
+                                                  )
                                         }
                                     >
                                         <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600 dark:text-gray-200" />
@@ -1057,7 +1071,11 @@ const ProjectDetails: React.FC = () => {
                     {isConfirmDialogOpen && noteToDelete && (
                         <ConfirmDialog
                             title={t('modals.deleteNote.title')}
-                            message={`Are you sure you want to delete the note "${noteToDelete.title}"?`}
+                            message={t(
+                                'modals.deleteNote.message',
+                                'Are you sure you want to delete the note "{{noteTitle}}"?',
+                                { noteTitle: noteToDelete.title }
+                            )}
                             onConfirm={() => {
                                 const identifier =
                                     noteToDelete?.uid ??

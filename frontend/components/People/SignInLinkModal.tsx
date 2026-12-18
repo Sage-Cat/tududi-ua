@@ -5,6 +5,7 @@ import {
     revokeSignInLink,
     SignInLink,
 } from '../../utils/membersService';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 interface SignInLinkModalProps {
     memberId: number;
@@ -124,7 +125,7 @@ const SignInLinkModal: React.FC<SignInLinkModalProps> = ({
                                 {
                                     date: new Date(
                                         link.expires_at
-                                    ).toLocaleString(),
+                                    ).toLocaleString(getIntlLocale()),
                                 }
                             )}
                         </p>

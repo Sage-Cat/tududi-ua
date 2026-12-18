@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { UserIcon } from '@heroicons/react/24/outline';
+import { useTranslation } from 'react-i18next';
 import { Task } from '../../../entities/Task';
 import { Person } from '../../../entities/Person';
 import { fetchPeople, fetchAssignablePeopleForProject } from '../../../utils/peopleService';
@@ -11,6 +12,7 @@ interface TaskAssignedToCardProps {
 }
 
 const TaskAssignedToCard: React.FC<TaskAssignedToCardProps> = ({ task, onAssign }) => {
+    const { t } = useTranslation();
     const [people, setPeople] = useState<Person[]>([]);
 
     useEffect(() => {
@@ -35,7 +37,7 @@ const TaskAssignedToCard: React.FC<TaskAssignedToCardProps> = ({ task, onAssign 
         <div className="rounded-lg shadow-sm bg-white dark:bg-gray-900 border-2 border-gray-50 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 transition-colors p-3">
             <div className="flex items-center gap-2 mb-2 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                 <UserIcon className="w-3.5 h-3.5" />
-                Assigned To
+                {t('forms.assignedTo', 'Assigned To')}
             </div>
             <PersonDropdown
                 personUid={task.assigned_to ?? null}

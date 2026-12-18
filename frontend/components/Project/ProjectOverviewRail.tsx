@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TFunction } from 'i18next';
-import { format } from 'date-fns';
+import { getIntlLocale } from '../../utils/dateUtils';
 import { PencilIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { Project } from '../../entities/Project';
 import { Area } from '../../entities/Area';
@@ -462,10 +462,7 @@ const ProjectOverviewRail: React.FC<ProjectOverviewRailProps> = ({
                         }
                     >
                         {project.start_date &&
-                            `${format(
-                                new Date(`${project.start_date}T00:00:00`),
-                                'MMM d, yyyy'
-                            )}${project.start_time ? ` ${project.start_time}` : ''}`}
+                            `${new Date(`${project.start_date}T00:00:00`).toLocaleDateString(getIntlLocale(), { month: 'short', day: 'numeric', year: 'numeric' })}${project.start_time ? ` ${project.start_time}` : ''}`}
                     </EditableRow>
                     <EditableRow
                         label={t('common.due', 'Due')}
@@ -487,9 +484,13 @@ const ProjectOverviewRail: React.FC<ProjectOverviewRailProps> = ({
                         }
                     >
                         {project.due_date_at &&
-                            format(
-                                new Date(project.due_date_at),
-                                'MMM d, yyyy'
+                            new Date(project.due_date_at).toLocaleDateString(
+                                getIntlLocale(),
+                                {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    year: 'numeric',
+                                }
                             )}
                     </EditableRow>
                     <EditableRow
@@ -600,9 +601,14 @@ const ProjectOverviewRail: React.FC<ProjectOverviewRailProps> = ({
                                     </span>
                                     {note.updated_at && (
                                         <span className="text-xs text-gray-400 dark:text-gray-500">
-                                            {format(
-                                                new Date(note.updated_at),
-                                                'MMM d'
+                                            {new Date(
+                                                note.updated_at
+                                            ).toLocaleDateString(
+                                                getIntlLocale(),
+                                                {
+                                                    month: 'short',
+                                                    day: 'numeric',
+                                                }
                                             )}
                                         </span>
                                     )}

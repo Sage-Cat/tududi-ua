@@ -643,7 +643,7 @@ const TaskDetails: React.FC = () => {
     useEffect(() => {
         const fetchTaskData = async () => {
             if (!uid) {
-                setError('No task uid provided');
+                setError(t('task.noUidProvided', 'No task uid provided'));
                 setLoading(false);
                 return;
             }
@@ -672,7 +672,8 @@ const TaskDetails: React.FC = () => {
                     tasksStore.setTasks([...tasksStore.tasks, fetchedTask]);
                 }
             } catch (fetchError) {
-                if (!alreadyInStore) setError('Task not found');
+                if (!alreadyInStore)
+                    setError(t('task.notFoundShort', 'Task not found'));
                 console.error('Error fetching task:', fetchError);
             } finally {
                 setLoading(false);
@@ -1542,7 +1543,9 @@ const TaskDetails: React.FC = () => {
             }
         } catch (error) {
             console.error('Error assigning person:', error);
-            showErrorToast('Failed to update assignment');
+            showErrorToast(
+                t('task.assignmentUpdateError', 'Failed to update assignment')
+            );
         }
     };
 

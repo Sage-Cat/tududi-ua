@@ -8,6 +8,7 @@ import {
     previewUserEmail,
     sendUserEmail,
 } from '../../utils/adminEmailsService';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 interface AdminUserEmailsProps {
     userId: number;
@@ -36,7 +37,7 @@ const NOT_SENT =
     'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200';
 
 const formatDateTime = (value: string) =>
-    new Date(value).toLocaleString(undefined, {
+    new Date(value).toLocaleString(getIntlLocale(), {
         dateStyle: 'medium',
         timeStyle: 'short',
     });
@@ -63,7 +64,10 @@ const AdminUserEmails: React.FC<AdminUserEmailsProps> = ({
         try {
             setData(await fetchUserEmails(userId));
         } catch (err: any) {
-            setError(err.message || 'Could not load emails');
+            setError(
+                err.message ||
+                    t('admin.userEmails.loadFailed', 'Could not load emails')
+            );
         }
     }, [userId]);
 
@@ -77,7 +81,13 @@ const AdminUserEmails: React.FC<AdminUserEmailsProps> = ({
         try {
             setPreview(await previewUserEmail(userId, key));
         } catch (err: any) {
-            setNotice(err.message || 'Could not build the email');
+            setNotice(
+                err.message ||
+                    t(
+                        'admin.userEmails.buildFailed',
+                        'Could not build the email'
+                    )
+            );
         } finally {
             setLoadingKey(null);
         }
@@ -104,7 +114,10 @@ const AdminUserEmails: React.FC<AdminUserEmailsProps> = ({
             await load();
             if (result.sent) onSent?.();
         } catch (err: any) {
-            setNotice(err.message || 'Could not send the email');
+            setNotice(
+                err.message ||
+                    t('admin.userEmails.sendFailed', 'Could not send the email')
+            );
         } finally {
             setSending(false);
         }

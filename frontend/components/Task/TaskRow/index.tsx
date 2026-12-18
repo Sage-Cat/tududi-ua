@@ -6,7 +6,7 @@ import React, {
     useRef,
 } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import {
     ExclamationTriangleIcon,
     BoltIcon,
@@ -417,13 +417,12 @@ const TaskRow: React.FC<TaskRowProps> = ({
 
             if (isCompletingTask) {
                 showUndoToast(
-                    <>
-                        Task{' '}
-                        <span className="font-semibold">
-                            &apos;{task.name}&apos;
-                        </span>{' '}
-                        completed.
-                    </>,
+                    <Trans
+                        i18nKey="task.completedToast"
+                        defaults="Task <b>'{{name}}'</b> completed."
+                        values={{ name: task.name }}
+                        components={{ b: <span className="font-semibold" /> }}
+                    />,
                     async () => {
                         try {
                             // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -443,7 +442,12 @@ const TaskRow: React.FC<TaskRowProps> = ({
                                 });
                             }
                         } catch {
-                            showErrorToast('Failed to undo task completion.');
+                            showErrorToast(
+                                t(
+                                    'task.undoCompletionError',
+                                    'Failed to undo task completion.'
+                                )
+                            );
                         }
                     }
                 );
@@ -701,7 +705,8 @@ const TaskRow: React.FC<TaskRowProps> = ({
                     title={t('tasks.deleteConfirmTitle', 'Delete Task')}
                     message={t(
                         'tasks.deleteConfirmMessage',
-                        `Are you sure you want to delete "${task.name}"? This action cannot be undone.`
+                        'Are you sure you want to delete "{{name}}"? This action cannot be undone.',
+                        { name: task.name }
                     )}
                     onConfirm={() => {
                         setIsConfirmDialogOpen(false);

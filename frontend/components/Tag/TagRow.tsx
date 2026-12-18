@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { tagLabel } from '../../utils/tagLabel';
 import {
     CheckCircleIcon,
     DocumentTextIcon,
@@ -79,7 +80,7 @@ const TagRow: React.FC<TagRowProps> = ({ tag, onEdit, onDelete }) => {
                 className="flex flex-1 min-w-0 items-center gap-2"
             >
                 <h4 className="text-[15px] font-normal tracking-tight text-gray-900 dark:text-gray-100 truncate">
-                    {tag.name}
+                    {tagLabel(tag.name, t)}
                 </h4>
                 {tag.pinned && !isSystem && (
                     <PushPinIcon

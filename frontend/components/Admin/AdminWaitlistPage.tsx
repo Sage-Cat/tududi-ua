@@ -18,6 +18,7 @@ import {
     deleteWaitlistEntry,
     WaitlistEntry,
 } from '../../utils/adminWaitlistService';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 const PAGE_SIZE = 50;
 
@@ -57,7 +58,13 @@ const AdminWaitlistPage: React.FC = () => {
             setEntries(data.subscribers);
             setTotal(data.total);
         } catch (err: any) {
-            showErrorToast(err.message || 'Failed to load the waitlist');
+            showErrorToast(
+                err.message ||
+                    t(
+                        'admin.waitlist.loadFailed',
+                        'Failed to load the waitlist'
+                    )
+            );
         } finally {
             setLoading(false);
         }
@@ -72,7 +79,13 @@ const AdminWaitlistPage: React.FC = () => {
         try {
             await downloadWaitlistCsv();
         } catch (err: any) {
-            showErrorToast(err.message || 'Failed to export the waitlist');
+            showErrorToast(
+                err.message ||
+                    t(
+                        'admin.waitlist.exportFailed',
+                        'Failed to export the waitlist'
+                    )
+            );
         } finally {
             setExporting(false);
         }
@@ -251,7 +264,7 @@ const AdminWaitlistPage: React.FC = () => {
                                     <td className="px-4 py-2 text-gray-500 dark:text-gray-400">
                                         {new Date(
                                             entry.created_at
-                                        ).toLocaleString()}
+                                        ).toLocaleString(getIntlLocale())}
                                     </td>
                                     <td className="px-4 py-2 text-gray-500 dark:text-gray-400 font-mono text-xs">
                                         {entry.ip_address || '-'}

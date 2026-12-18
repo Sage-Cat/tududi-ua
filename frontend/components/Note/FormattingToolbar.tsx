@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
+import { useTranslation } from 'react-i18next';
 
 interface FormattingToolbarProps {
     visible: boolean;
@@ -50,6 +51,7 @@ const FormattingToolbar: React.FC<FormattingToolbarProps> = ({
     onLink,
     onHeading,
 }) => {
+    const { t } = useTranslation();
     if (!visible) return null;
 
     return ReactDOM.createPortal(
@@ -63,30 +65,30 @@ const FormattingToolbar: React.FC<FormattingToolbarProps> = ({
             }}
             onMouseDown={(e) => e.preventDefault()}
         >
-            <ToolbarBtn onClick={onBold} title="Bold" style={{ fontWeight: 700 }}>
+            <ToolbarBtn onClick={onBold} title={t('notes.toolbar.bold', 'Bold')} style={{ fontWeight: 700 }}>
                 B
             </ToolbarBtn>
-            <ToolbarBtn onClick={onItalic} title="Italic" style={{ fontStyle: 'italic' }}>
+            <ToolbarBtn onClick={onItalic} title={t('notes.toolbar.italic', 'Italic')} style={{ fontStyle: 'italic' }}>
                 I
             </ToolbarBtn>
-            <ToolbarBtn onClick={onStrikethrough} title="Strikethrough" style={{ textDecoration: 'line-through' }}>
+            <ToolbarBtn onClick={onStrikethrough} title={t('notes.toolbar.strikethrough', 'Strikethrough')} style={{ textDecoration: 'line-through' }}>
                 S
             </ToolbarBtn>
-            <ToolbarBtn onClick={onCode} title="Inline code" style={{ fontFamily: 'monospace' }}>
+            <ToolbarBtn onClick={onCode} title={t('notes.toolbar.inlineCode', 'Inline code')} style={{ fontFamily: 'monospace' }}>
                 `
             </ToolbarBtn>
             <Divider />
-            <ToolbarBtn onClick={() => onHeading(1)} title="Heading 1">
+            <ToolbarBtn onClick={() => onHeading(1)} title={t('notes.toolbar.heading1', 'Heading 1')}>
                 H1
             </ToolbarBtn>
-            <ToolbarBtn onClick={() => onHeading(2)} title="Heading 2">
+            <ToolbarBtn onClick={() => onHeading(2)} title={t('notes.toolbar.heading2', 'Heading 2')}>
                 H2
             </ToolbarBtn>
-            <ToolbarBtn onClick={() => onHeading(3)} title="Heading 3">
+            <ToolbarBtn onClick={() => onHeading(3)} title={t('notes.toolbar.heading3', 'Heading 3')}>
                 H3
             </ToolbarBtn>
             <Divider />
-            <ToolbarBtn onClick={onLink} title="Link">
+            <ToolbarBtn onClick={onLink} title={t('notes.toolbar.link', 'Link')}>
                 🔗
             </ToolbarBtn>
         </div>,

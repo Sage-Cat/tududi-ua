@@ -35,6 +35,7 @@ import {
     shiftQuarter,
     weekTicks,
 } from './roadmapLayout';
+import { getCurrentLocale, getIntlLocale } from '../../utils/dateUtils';
 
 const ROW_HEIGHT = 48;
 const HEADER_HEIGHT = 48;
@@ -153,7 +154,11 @@ const RoadmapChart: React.FC<RoadmapChartProps> = ({ areaUid }) => {
         }
     }, []);
 
-    const formatDay = (day: number) => format(dateOf(day), 'MMM d');
+    const formatDay = (day: number) =>
+        dateOf(day).toLocaleDateString(getIntlLocale(), {
+            month: 'short',
+            day: 'numeric',
+        });
 
     const formatRange = (
         start: string | null,
@@ -528,7 +533,9 @@ const RoadmapChart: React.FC<RoadmapChartProps> = ({ areaUid }) => {
                                         className="absolute top-1 whitespace-nowrap pl-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300"
                                         style={{ left: `${month.left}%` }}
                                     >
-                                        {format(dateOf(month.day), 'MMM')}
+                                        {format(dateOf(month.day), 'LLL', {
+                                            locale: getCurrentLocale(),
+                                        })}
                                     </span>
                                 ))}
                                 {weeks.map((week) => (

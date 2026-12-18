@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBillingStatus } from '../../hooks/useTrialStatus';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -29,7 +30,9 @@ const TrialBanner: React.FC = () => {
                 {t('subscription.readOnlyBanner', {
                     defaultValue:
                         'Your trial has ended, so your data is read-only. Subscribe to keep using tududi, or export your data. The account will be deleted on {{date}}.',
-                    date: new Date(status.read_only_until).toLocaleDateString(),
+                    date: new Date(status.read_only_until).toLocaleDateString(
+                        getIntlLocale()
+                    ),
                 })}
             </p>
             <Link

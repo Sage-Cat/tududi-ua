@@ -27,14 +27,8 @@ import { removeMember } from '../../utils/membersService';
 import ConfirmDialog from '../Shared/ConfirmDialog';
 import TaskList from '../Task/TaskList';
 import { useStore } from '../../store/useStore';
+import { relationshipLabel } from './relationshipLabel';
 import { memberRoleLabel } from './memberRoleLabel';
-
-const RELATIONSHIP_LABELS: Record<string, string> = {
-    family: 'Family',
-    work: 'Work',
-    friend: 'Friend',
-    other: 'Other',
-};
 
 const PersonDetails: React.FC = () => {
     const { uid } = useParams<{ uid: string }>();
@@ -86,7 +80,7 @@ const PersonDetails: React.FC = () => {
                 setAssignedTasks(data.tasks ?? []);
             }
         } catch {
-            showErrorToast('Failed to load person');
+            showErrorToast(t('people.loadOneError', 'Failed to load person'));
         } finally {
             setLoading(false);
         }
@@ -100,7 +94,7 @@ const PersonDetails: React.FC = () => {
         if (!person?.uid) return;
         const result = await updatePerson(person.uid, data);
         setPerson(result.person);
-        showSuccessToast('Person updated');
+        showSuccessToast(t('people.updated', 'Person updated'));
     };
 
     const handleArchive = async () => {
@@ -111,11 +105,15 @@ const PersonDetails: React.FC = () => {
             });
             setPerson(result.person);
             showSuccessToast(
-                person.archived ? 'Person unarchived' : 'Person archived'
+                person.archived
+                    ? t('people.unarchived', 'Person unarchived')
+                    : t('people.archived', 'Person archived')
             );
         } catch (err: unknown) {
             showErrorToast(
-                err instanceof Error ? err.message : 'Failed to archive'
+                err instanceof Error
+                    ? err.message
+                    : t('people.archiveError', 'Failed to archive person')
             );
         }
     };
@@ -124,11 +122,13 @@ const PersonDetails: React.FC = () => {
         if (!person?.uid) return;
         try {
             await deletePerson(person.uid);
-            showSuccessToast('Person deleted');
+            showSuccessToast(t('people.deleted', 'Person deleted'));
             navigate('/people');
         } catch (err: unknown) {
             showErrorToast(
-                err instanceof Error ? err.message : 'Failed to delete person'
+                err instanceof Error
+                    ? err.message
+                    : t('people.deleteError', 'Failed to delete person')
             );
         } finally {
             setIsConfirmDialogOpen(false);
@@ -161,7 +161,7 @@ const PersonDetails: React.FC = () => {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-64 text-gray-500 dark:text-gray-400">
-                Loading...
+                {t('common.loading', 'Loading...')}
             </div>
         );
     }
@@ -169,7 +169,7 @@ const PersonDetails: React.FC = () => {
     if (!person) {
         return (
             <div className="flex items-center justify-center h-64 text-gray-500 dark:text-gray-400">
-                Person not found.
+                {t('people.notFound', 'Person not found.')}
             </div>
         );
     }
@@ -197,27 +197,28 @@ const PersonDetails: React.FC = () => {
                                 : t('people.contact', 'Contact')}
                         </span>
                         <span>
-                            {
-                                RELATIONSHIP_LABELS[
-                                    person.relationship_type ?? 'other'
-                                ]
-                            }
+                            {relationshipLabel(person.relationship_type, t)}
                         </span>
                         {person.linked_user_id != null && (
                             <span className="flex items-center gap-1">
                                 <UserIcon className="h-3.5 w-3.5" />
-                                Linked account
+                                {t(
+                                    'people.linkedAccountBadge',
+                                    'Linked account'
+                                )}
                             </span>
                         )}
                         {assignedTasks.length > 0 && (
                             <span>
-                                {assignedTasks.length} assigned{' '}
-                                {assignedTasks.length === 1 ? 'task' : 'tasks'}
+                                {t('people.assignedTasks', {
+                                    count: assignedTasks.length,
+                                    defaultValue: '{{count}} assigned tasks',
+                                })}
                             </span>
                         )}
                         {person.archived && (
                             <span className="text-amber-600 dark:text-amber-400">
-                                Archived
+                                {t('status.archived', 'Archived')}
                             </span>
                         )}
                     </>
@@ -263,7 +264,7 @@ const PersonDetails: React.FC = () => {
                                 data-testid="person-sign-in-link"
                             >
                                 <LinkIcon className="h-4 w-4" />
-                                Sign-in link
+                                {t('signInLink.action', 'Sign-in link')}
                             </button>
                         )}
                         {managesMember && (
@@ -293,7 +294,10 @@ const PersonDetails: React.FC = () => {
                                 type="button"
                                 onClick={() => setModalOpen(true)}
                                 className={pillClass}
-                                title="Edit person"
+                                title={t(
+                                    'people.editPersonTooltip',
+                                    'Edit person'
+                                )}
                             >
                                 <PencilSquareIcon className="h-4 w-4" />
                                 {t('common.edit', 'Edit')}
@@ -308,14 +312,17 @@ const PersonDetails: React.FC = () => {
                                         className={pillClass}
                                         title={
                                             person.archived
-                                                ? 'Unarchive'
-                                                : 'Archive'
+                                                ? t(
+                                                      'people.unarchive',
+                                                      'Unarchive'
+                                                  )
+                                                : t('people.archive', 'Archive')
                                         }
                                     >
                                         <ArchiveBoxIcon className="h-4 w-4" />
                                         {person.archived
-                                            ? 'Unarchive'
-                                            : 'Archive'}
+                                            ? t('people.unarchive', 'Unarchive')
+                                            : t('people.archive', 'Archive')}
                                     </button>
                                     <button
                                         type="button"
@@ -323,7 +330,10 @@ const PersonDetails: React.FC = () => {
                                             setIsConfirmDialogOpen(true)
                                         }
                                         className={pillClass}
-                                        title="Delete person"
+                                        title={t(
+                                            'people.deletePersonTooltip',
+                                            'Delete person'
+                                        )}
                                     >
                                         <TrashIcon className="h-4 w-4" />
                                         {t('common.delete', 'Delete')}
@@ -345,7 +355,13 @@ const PersonDetails: React.FC = () => {
             <div>
                 {assignedTasks.length === 0 ? (
                     <p className="text-sm text-gray-400 dark:text-gray-500">
-                        No tasks assigned to {person.name}.
+                        {t(
+                            'people.noAssignedTasks',
+                            'No tasks assigned to {{name}}.',
+                            {
+                                name: person.name,
+                            }
+                        )}
                     </p>
                 ) : (
                     <TaskList
@@ -399,8 +415,12 @@ const PersonDetails: React.FC = () => {
 
             {isConfirmDialogOpen && (
                 <ConfirmDialog
-                    title="Delete Person"
-                    message={`Are you sure you want to delete "${person.name}"? This cannot be undone.`}
+                    title={t('people.deletePerson', 'Delete Person')}
+                    message={t(
+                        'people.deleteConfirm',
+                        'Are you sure you want to delete "{{name}}"? This cannot be undone.',
+                        { name: person.name }
+                    )}
                     onConfirm={handleDelete}
                     onCancel={() => setIsConfirmDialogOpen(false)}
                 />

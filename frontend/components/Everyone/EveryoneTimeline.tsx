@@ -31,6 +31,7 @@ import {
     todayDay,
     weekdayOf,
 } from '../Project/Timeline/timelineLayout';
+import { getCurrentLocale, getIntlLocale } from '../../utils/dateUtils';
 
 const TRACK_HEIGHT = 32;
 const BAR_HEIGHT = 26;
@@ -306,8 +307,15 @@ const EveryoneTimeline: React.FC<{ header: React.ReactNode }> = ({
                         <ChevronRightIcon className="h-4 w-4" />
                     </button>
                     <span className="ml-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-                        {format(dateOf(first), 'MMM d')} –{' '}
-                        {format(dateOf(last), 'MMM d')}
+                        {dateOf(first).toLocaleDateString(getIntlLocale(), {
+                            month: 'short',
+                            day: 'numeric',
+                        })}{' '}
+                        –{' '}
+                        {dateOf(last).toLocaleDateString(getIntlLocale(), {
+                            month: 'short',
+                            day: 'numeric',
+                        })}
                     </span>
                 </div>
                 <div
@@ -386,7 +394,10 @@ const EveryoneTimeline: React.FC<{ header: React.ReactNode }> = ({
                                                 ) * dayW,
                                         }}
                                     >
-                                        {format(dateOf(day), 'MMM d')}
+                                        {dateOf(day).toLocaleDateString(
+                                            getIntlLocale(),
+                                            { month: 'short', day: 'numeric' }
+                                        )}
                                     </div>
                                 ) : null
                             )}
@@ -407,7 +418,12 @@ const EveryoneTimeline: React.FC<{ header: React.ReactNode }> = ({
                                             <span>
                                                 {format(
                                                     dateOf(day),
-                                                    dayW >= 56 ? 'EEE' : 'EEEEE'
+                                                    dayW >= 56
+                                                        ? 'EEE'
+                                                        : 'EEEEE',
+                                                    {
+                                                        locale: getCurrentLocale(),
+                                                    }
                                                 )}
                                             </span>
                                         )}

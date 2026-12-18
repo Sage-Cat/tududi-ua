@@ -19,6 +19,7 @@ import {
     isScheduledOn,
 } from '../../utils/habitUtils';
 import { FORM } from '../../constants/formClasses';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 interface HabitDayPanelProps {
     habit: Task;
@@ -111,7 +112,7 @@ const HabitDayPanel: React.FC<HabitDayPanelProps> = ({
         });
     };
 
-    const heading = date.toLocaleDateString(undefined, {
+    const heading = date.toLocaleDateString(getIntlLocale(), {
         weekday: 'long',
         month: 'long',
         day: 'numeric',

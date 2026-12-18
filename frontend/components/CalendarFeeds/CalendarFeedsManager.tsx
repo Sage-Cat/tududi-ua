@@ -10,6 +10,7 @@ import {
     deleteCalendarFeed,
     updateCalendarFeed,
 } from '../../utils/calendarFeedsService';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 interface CalendarFeedsManagerProps {
     feeds: CalendarFeed[];
@@ -154,7 +155,9 @@ const CalendarFeedsManager: React.FC<CalendarFeedsManagerProps> = ({
                                             {
                                                 time: new Date(
                                                     feed.last_fetched_at
-                                                ).toLocaleString(),
+                                                ).toLocaleString(
+                                                    getIntlLocale()
+                                                ),
                                             }
                                         )}`
                                       : ''}

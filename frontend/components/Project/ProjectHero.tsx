@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { TFunction } from 'i18next';
-import { differenceInCalendarDays, format } from 'date-fns';
+import { differenceInCalendarDays } from 'date-fns';
+import { getIntlLocale } from '../../utils/dateUtils';
 import {
     ArrowUturnLeftIcon,
     CameraIcon,
@@ -319,9 +320,13 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                                         'project.completedOn',
                                         'Completed {{date}}',
                                         {
-                                            date: format(
-                                                completedDate,
-                                                'MMM d, yyyy'
+                                            date: completedDate.toLocaleDateString(
+                                                getIntlLocale(),
+                                                {
+                                                    month: 'short',
+                                                    day: 'numeric',
+                                                    year: 'numeric',
+                                                }
                                             ),
                                         }
                                     )}
@@ -338,9 +343,13 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                                                   'project.startsOn',
                                                   'Starts {{date}}',
                                                   {
-                                                      date: format(
-                                                          startDate,
-                                                          'MMM d, yyyy'
+                                                      date: startDate.toLocaleDateString(
+                                                          getIntlLocale(),
+                                                          {
+                                                              month: 'short',
+                                                              day: 'numeric',
+                                                              year: 'numeric',
+                                                          }
                                                       ),
                                                   }
                                               )
@@ -348,9 +357,13 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                                                   'project.startedOn',
                                                   'Started {{date}}',
                                                   {
-                                                      date: format(
-                                                          startDate,
-                                                          'MMM d, yyyy'
+                                                      date: startDate.toLocaleDateString(
+                                                          getIntlLocale(),
+                                                          {
+                                                              month: 'short',
+                                                              day: 'numeric',
+                                                              year: 'numeric',
+                                                          }
                                                       ),
                                                   }
                                               )}

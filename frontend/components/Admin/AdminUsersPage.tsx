@@ -46,6 +46,7 @@ import {
     SortHeader,
     useSortedRows,
 } from './SortableTable';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 type AccountStatus = 'active' | 'invited' | 'no_sign_in';
 
@@ -1099,7 +1100,7 @@ const AdminUsersPanel: React.FC<{
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                             {new Date(
                                                 u.created_at
-                                            ).toLocaleString()}
+                                            ).toLocaleString(getIntlLocale())}
                                         </td>
                                         <td
                                             className="px-6 py-4 whitespace-nowrap text-sm"

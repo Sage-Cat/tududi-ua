@@ -25,6 +25,7 @@ import {
 } from '../../../utils/billingPlans';
 import { useToast } from '../../Shared/ToastContext';
 import UsageBar from '../../Shared/UsageBar';
+import { getIntlLocale } from '../../../utils/dateUtils';
 
 interface BillingTabProps {
     isActive: boolean;
@@ -55,7 +56,9 @@ const BillingTab: React.FC<BillingTabProps> = ({ isActive }) => {
             setCatalog(c);
             if (!c.intervals.year) setInterval('month');
         } catch (err: any) {
-            showErrorToast(err.message || 'Failed to load billing');
+            showErrorToast(
+                err.message || t('billing.loadFailed', 'Failed to load billing')
+            );
         } finally {
             setLoading(false);
         }
@@ -104,7 +107,9 @@ const BillingTab: React.FC<BillingTabProps> = ({ isActive }) => {
         try {
             await goToCheckout(chosen, planKey, () => setBusy(null));
         } catch (err: any) {
-            showErrorToast(err.message || 'Checkout failed');
+            showErrorToast(
+                err.message || t('billing.checkoutFailed', 'Checkout failed')
+            );
             setBusy(null);
         }
     };
@@ -117,7 +122,10 @@ const BillingTab: React.FC<BillingTabProps> = ({ isActive }) => {
                 t('billing.planChanged', 'Your plan was changed.')
             );
         } catch (err: any) {
-            showErrorToast(err.message || 'Could not change the plan');
+            showErrorToast(
+                err.message ||
+                    t('billing.changePlanFailed', 'Could not change the plan')
+            );
         } finally {
             setBusy(null);
         }
@@ -129,13 +137,16 @@ const BillingTab: React.FC<BillingTabProps> = ({ isActive }) => {
             const url = await openPortal();
             window.location.assign(url);
         } catch (err: any) {
-            showErrorToast(err.message || 'Could not open the portal');
+            showErrorToast(
+                err.message ||
+                    t('billing.portalFailed', 'Could not open the portal')
+            );
             setBusy(null);
         }
     };
 
     const formatDate = (value?: string | null) =>
-        value ? new Date(value).toLocaleDateString() : '';
+        value ? new Date(value).toLocaleDateString(getIntlLocale()) : '';
 
     const proPlan = catalog?.plans.find((p) => p.key === 'pro');
     const isPro = isPaidPlan(status?.plan);

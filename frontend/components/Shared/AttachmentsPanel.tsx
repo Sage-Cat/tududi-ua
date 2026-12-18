@@ -91,7 +91,9 @@ const AttachmentsPanel: React.FC<AttachmentsPanelProps> = ({
         // Validate file
         const validation = await validateFile(file);
         if (!validation.valid) {
-            showErrorToast(validation.error || 'Invalid file');
+            showErrorToast(
+                validation.error || t('attachments.invalidFile', 'Invalid file')
+            );
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }

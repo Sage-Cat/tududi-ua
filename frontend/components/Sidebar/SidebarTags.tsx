@@ -7,6 +7,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { Tag } from '../../entities/Tag';
 import { useTranslation } from 'react-i18next';
+import { tagLabel } from '../../utils/tagLabel';
 import { useStore } from '../../store/useStore';
 import { createTagUrl } from '../../utils/slugUtils';
 import { useSidebarSectionExpanded } from '../../hooks/useSidebarSectionExpanded';
@@ -125,7 +126,7 @@ const SidebarTags: React.FC<SidebarTagsProps> = ({
                             onClick={() => navigate(tag)}
                         >
                             <span className="truncate min-w-0">
-                                {tag.name}
+                                {tagLabel(tag.name, t)}
                             </span>
                         </div>
                     ))}

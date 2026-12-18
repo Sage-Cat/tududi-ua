@@ -45,7 +45,8 @@
     "hideSearch": "Collapse search panel",
     "showSearch": "Show search input",
     "beta": "beta",
-    "comingSoon": "Coming Soon"
+    "comingSoon": "Coming Soon",
+    "copy": "Copy"
   },
   "sidebar": {
     "dashboard": "Dashboard",
@@ -100,7 +101,8 @@
     "telegramConnected": "Telegram connected",
     "telegramProblem": "Telegram connection problem",
     "collapseViews": "Collapse views list",
-    "expandViews": "Expand views list"
+    "expandViews": "Expand views list",
+    "unpinItem": "Unpin {{name}}"
   },
   "navigation": {
     "home": "Home",
@@ -236,7 +238,11 @@
     "assignedTo": "Assigned to",
     "subtasks": "Subtasks",
     "openFullPage": "Open full view",
-    "openPanel": "Open in side panel"
+    "openPanel": "Open in side panel",
+    "noTasksScheduled": "No tasks scheduled",
+    "upcomingCount_one": "{{count}} upcoming",
+    "upcomingCount_other": "{{count}} upcoming",
+    "recurrenceInstances": "{{type}} instances"
   },
   "comments": {
     "count": "{{count}} comments",
@@ -411,7 +417,10 @@
       "8h": "8 hours",
       "12h": "12 hours",
       "daily": "1 day",
-      "weekly": "1 week"
+      "weekly": "1 week",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "weekdays": "Weekdays"
     },
     "frequencyHelp": "Choose how often you want to receive task summaries",
     "taskIntelligence": "Task Intelligence",
@@ -855,7 +864,10 @@
         "disconnect": "Disconnect",
         "disconnected": "App disconnected",
         "apiKeyNote": "For apps without OAuth, use an API key as described below."
-      }
+      },
+      "copyFailed": "Failed to copy to clipboard",
+      "configCopied": "Configuration copied to clipboard",
+      "loadConfigFailed": "Failed to load MCP configuration"
     },
     "oidcConfigLoadError": "Failed to load OIDC configuration",
     "oidcConfigSaved": "OIDC configuration saved",
@@ -892,7 +904,11 @@
       "botName": "Bot Name:"
     },
     "telegramRequiredForSummaries": "Telegram integration must be set up to use task summaries.",
-    "sendSummaryFailed": "Failed to send the summary."
+    "sendSummaryFailed": "Failed to send the summary.",
+    "telegramBotFallback": "Bot",
+    "avatarRemoved": "Avatar removed successfully",
+    "aiSettingsUpdateFailed": "Failed to update AI provider settings.",
+    "deleteAccountFailed": "Failed to delete account"
   },
   "productivity": {
     "nothingYet": "Nothing to review yet.",
@@ -1018,7 +1034,11 @@
         "vague": "Try starting with an action verb like \"Call\", \"Write\", \"Schedule\", or \"Research\""
       },
       "notePlaceholder": "Add a note...",
-      "startDatePlaceholder": "Select start date"
+      "startDatePlaceholder": "Select start date",
+      "removeProject": "Remove project {{name}}",
+      "hideProjects": "Hide projects",
+      "showAllProjects": "Show all projects",
+      "noProjectsAvailable": "No projects available"
     },
     "noteTitle": "Note Title",
     "noteContent": "Note Content",
@@ -1205,7 +1225,11 @@
     "completeOpenTasks": "This project still has open tasks. Mark them done too, or leave them open? Recurring tasks keep their schedule either way.",
     "leaveTasksOpen": "Leave them open",
     "completeTasksToo": "Mark them done too",
-    "startsOn": "Starts {{date}}"
+    "startsOn": "Starts {{date}}",
+    "updateSuccess": "Project updated successfully!",
+    "bannerBy": "Banner by {{name}}",
+    "bannerPreview": "Banner preview",
+    "loadingDetails": "Loading project details..."
   },
   "errors": {
     "required": "This field is required",
@@ -1507,7 +1531,13 @@
     "noStartDate": "No start date",
     "startDateUpdated": "Start date updated",
     "startDateUpdateError": "Failed to update start date",
-    "startAfterDueError": "Start cannot be after the due date"
+    "startAfterDueError": "Start cannot be after the due date",
+    "noUidProvided": "No task uid provided",
+    "notFoundShort": "Task not found",
+    "assignmentUpdateError": "Failed to update assignment",
+    "parentTaskBadge": "PARENT TASK:",
+    "completedToast": "Task <b>'{{name}}'</b> completed.",
+    "undoCompletionError": "Failed to undo task completion."
   },
   "subtasks": {
     "placeholder": "Add a subtask..."
@@ -1760,7 +1790,148 @@
     "sidebar": {
       "recent": "Recent",
       "tags": "Tags"
-    }
+    },
+    "toolbar": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "strikethrough": "Strikethrough",
+      "inlineCode": "Inline code",
+      "heading1": "Heading 1",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
+      "link": "Link"
+    },
+    "slash": {
+      "h1": {
+        "label": "Heading 1",
+        "description": "Large section heading"
+      },
+      "h2": {
+        "label": "Heading 2",
+        "description": "Medium section heading"
+      },
+      "h3": {
+        "label": "Heading 3",
+        "description": "Small section heading"
+      },
+      "bold": {
+        "label": "Bold",
+        "description": "Bold text"
+      },
+      "italic": {
+        "label": "Italic",
+        "description": "Italic text"
+      },
+      "strikethrough": {
+        "label": "Strikethrough",
+        "description": "Strike through text"
+      },
+      "code": {
+        "label": "Inline Code",
+        "description": "Inline code snippet"
+      },
+      "codeblock": {
+        "label": "Code Block",
+        "description": "Fenced code block"
+      },
+      "quote": {
+        "label": "Quote",
+        "description": "Block quote"
+      },
+      "checklist": {
+        "label": "To-do",
+        "description": "Checkbox task item"
+      },
+      "list": {
+        "label": "Bulleted List",
+        "description": "Unordered list item"
+      },
+      "ordered": {
+        "label": "Numbered List",
+        "description": "Ordered list item"
+      },
+      "divider": {
+        "label": "Divider",
+        "description": "Horizontal rule"
+      },
+      "link": {
+        "label": "Link",
+        "description": "Hyperlink"
+      },
+      "wikilink": {
+        "label": "Note Link",
+        "description": "Link to another note"
+      },
+      "callout-note": {
+        "label": "Callout: Note",
+        "description": "Informational callout"
+      },
+      "callout-tip": {
+        "label": "Callout: Tip",
+        "description": "Tip callout"
+      },
+      "callout-warning": {
+        "label": "Callout: Warning",
+        "description": "Warning callout"
+      },
+      "callout-important": {
+        "label": "Callout: Important",
+        "description": "Important callout"
+      },
+      "callout-danger": {
+        "label": "Callout: Danger",
+        "description": "Danger callout"
+      },
+      "table": {
+        "label": "Table",
+        "description": "3x3 table"
+      },
+      "mermaid": {
+        "label": "Diagram",
+        "description": "Mermaid flowchart"
+      },
+      "date": {
+        "label": "Today's Date",
+        "description": "Insert the current date"
+      }
+    },
+    "changeProject": "Change project",
+    "addProject": "Add project",
+    "changeTags": "Change tags",
+    "addTags": "Add tags",
+    "saved": "Saved",
+    "unsavedChanges": "Unsaved changes",
+    "backgroundColor": "Background Color",
+    "setBackgroundTo": "Set background to {{color}}",
+    "selectProject": "Select Project",
+    "newBadge": "New",
+    "unsaved": "Unsaved",
+    "markdownSupported": "Markdown supported",
+    "noPreviewContent": "No content to preview. Switch to Edit tab to add content.",
+    "noMatchingNotes": "No matching notes",
+    "editorPlaceholder": "Write your note here... (Markdown supported)",
+    "blockMenu": {
+      "duplicate": "Duplicate",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "delete": "Delete",
+      "insertBelow": "Insert below",
+      "dragHint": "Drag to move, click for more actions",
+      "turnInto": "Turn into",
+      "kind": {
+        "paragraph": "Text",
+        "h1": "Heading 1",
+        "h2": "Heading 2",
+        "h3": "Heading 3",
+        "bullet": "Bulleted list",
+        "ordered": "Numbered list",
+        "todo": "To-do",
+        "quote": "Quote",
+        "code": "Code",
+        "callout": "Callout"
+      }
+    },
+    "noContentPreview": "No content preview available..."
   },
   "tags": {
     "addTag": "Add Tag",
@@ -1810,7 +1981,11 @@
     "pinnedTag": "Pinned tag",
     "frequentlyUsed": "Frequently used",
     "createTag": "+ Create \"{{name}}\"",
-    "pinTag": "Pin for quick access"
+    "pinTag": "Pin for quick access",
+    "systemNames": {
+      "someday": "someday",
+      "today": "today"
+    }
   },
   "habits": {
     "completeHabit": "Complete habit",
@@ -2056,7 +2231,8 @@
     "quickInboxCapture": "Quick Inbox Capture",
     "userMenu": "User Menu",
     "collapseSidebar": "Collapse Sidebar",
-    "expandSidebar": "Expand Sidebar"
+    "expandSidebar": "Expand Sidebar",
+    "userAvatar": "User Avatar"
   },
   "upload": {
     "uploading": "Uploading..."
@@ -2161,7 +2337,8 @@
     "community": "Community",
     "viewOnGitHub": "View on GitHub",
     "license": "Licensed for personal use",
-    "builtBy": "Built by"
+    "builtBy": "Built by",
+    "officialWebsite": "Official Website"
   },
   "admin": {
     "billing": {
@@ -2214,7 +2391,10 @@
         "yearly": "Yearly",
         "endsOn": "Ends {{date}}",
         "empty": "No paying customers yet"
-      }
+      },
+      "loadFailed": "Failed to load billing",
+      "saveOverrideFailed": "Failed to save override",
+      "removeOverrideFailed": "Failed to remove override"
     },
     "manageUsers": "Manage users",
     "userManagement": "User Management",
@@ -2271,7 +2451,9 @@
       "waitlistAll": "See all",
       "tasks": "Tasks",
       "payingShare": "{{pct}} of users",
-      "gated": "gated"
+      "gated": "gated",
+      "overviewFailedApi": "Failed to load the overview.",
+      "loadFailed": "Could not load the dashboard"
     },
     "waitlist": {
       "title": "Waitlist",
@@ -2284,7 +2466,9 @@
       "joined": "Joined",
       "empty": "Nobody has signed up yet",
       "noMatches": "No addresses match that search",
-      "showing": "{{from}}-{{to}} of {{total}}"
+      "showing": "{{from}}-{{to}} of {{total}}",
+      "loadFailed": "Failed to load the waitlist",
+      "exportFailed": "Failed to export the waitlist"
     },
     "passwordInviteHint": "Leave blank to send an invitation email",
     "invitationSent": "Invitation email sent to {{email}}",
@@ -2409,7 +2593,8 @@
       "deleteTitle": "Delete Feedback",
       "confirmDelete": "Delete this feedback? This cannot be undone.",
       "statusOpen": "Open",
-      "statusResolved": "Resolved"
+      "statusResolved": "Resolved",
+      "loadFailed": "Failed to load feedback"
     },
     "blog": {
       "title": "Blog",
@@ -2467,7 +2652,9 @@
         "people": "People",
         "views": "Views",
         "inbox": "Inbox"
-      }
+      },
+      "loadFailedApi": "Failed to load users.",
+      "loadFailed": "Could not load users"
     },
     "userEmails": {
       "title": "Emails",
@@ -2501,7 +2688,10 @@
         "emptyAccount": "Account still empty",
         "comeBack": "Come back after a quiet spell",
         "deletionWarning": "Account will be deleted"
-      }
+      },
+      "loadFailed": "Could not load emails",
+      "buildFailed": "Could not build the email",
+      "sendFailed": "Could not send the email"
     },
     "userFilter": {
       "filter": "Filter",
@@ -2587,7 +2777,13 @@
     "mfaResetConfirm": "Turn off two-factor sign-in for {{email}}? Only do this when you are sure it is them. They will be signed out everywhere and emailed about it.",
     "mfaResetAction": "Reset",
     "mfaResetDone": "Two-factor sign-in was reset. They can sign in with their password.",
-    "mfaResetFailed": "Could not reset 2FA"
+    "mfaResetFailed": "Could not reset 2FA",
+    "subscriptions": {
+      "loadFailed": "Failed to load subscriptions"
+    },
+    "aiUsage": {
+      "loadFailed": "Failed to load AI usage"
+    }
   },
   "billing": {
     "title": "Plan & Billing",
@@ -2657,7 +2853,14 @@
     "seatsContactHint": "Email {{email}} and we will add seats to your plan.",
     "contactUs": "Contact us",
     "changePlan": "Change plan",
-    "planChanged": "Your plan was changed."
+    "planChanged": "Your plan was changed.",
+    "loadFailed": "Failed to load billing",
+    "checkoutFailed": "Checkout failed",
+    "changePlanFailed": "Could not change the plan",
+    "portalFailed": "Could not open the portal",
+    "plansLoadFailed": "Could not load the plans",
+    "startCheckoutFailed": "Could not start the checkout",
+    "defaultProvider": "our payment provider"
   },
   "shares": {
     "shareProject": "Share project",
@@ -2711,7 +2914,10 @@
       "areaMessage": "You will no longer see \"{{name}}\" or the projects shared with it, and your open tasks there will be unassigned. The person who shared it will be told.",
       "left": "You left \"{{name}}\"",
       "failed": "Could not leave. Please try again."
-    }
+    },
+    "loadFailed": "Failed to load shares",
+    "shareFailed": "Failed to share",
+    "revokeFailed": "Failed to revoke share"
   },
   "views": {
     "title": "Smart Views",
@@ -2745,7 +2951,9 @@
     "viewWillSave": "This view will save:",
     "saveView": "Save View",
     "filtersLabel": "Filters:",
-    "searchLabel": "Search:"
+    "searchLabel": "Search:",
+    "noItemsMatching": "No items found matching the view criteria",
+    "loadingView": "Loading view..."
   },
   "search": {
     "placeholder": "Search tasks, projects, notes...",
@@ -2797,7 +3005,10 @@
       "project": "project",
       "area": "area",
       "note": "note"
-    }
+    },
+    "viewSaved": "View saved successfully!",
+    "viewNow": "View now",
+    "searching": "Searching..."
   },
   "backup": {
     "title": "Backup & Restore",
@@ -2848,7 +3059,11 @@
     "backupVersion": "Backup version",
     "adminInstanceNote": "As an admin, your backup includes every account on this instance, with their data and password hashes. Restoring it on a new install brings everyone back. Keep the file as safe as the database.",
     "accountsCount_one": "{{count}} other account",
-    "accountsCount_other": "{{count}} other accounts"
+    "accountsCount_other": "{{count}} other accounts",
+    "unitTags": "tags",
+    "unitAreas": "areas",
+    "unitViews": "views",
+    "unitKb": "KB"
   },
   "notifications": {
     "table": {
@@ -3038,7 +3253,8 @@
     "areaBalance30": "Area Balance, last 30 days",
     "completionRateLegend": "% = completion rate",
     "itemsToProcess_one": "{{count}} item to process",
-    "itemsToProcess_other": "{{count}} items to process"
+    "itemsToProcess_other": "{{count}} items to process",
+    "allNProjectsHaveActions": "All {{count}} active projects have a next action."
   },
   "subscription": {
     "title": "Subscription",
@@ -3140,7 +3356,38 @@
     "linkedAccount": "Linked to a user account",
     "archivedBadge": "archived",
     "deletePerson": "Delete Person",
-    "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? This cannot be undone."
+    "deleteConfirm": "Are you sure you want to delete \"{{name}}\"? This cannot be undone.",
+    "unassigned": "Unassigned",
+    "nameMe": "{{name}} (me)",
+    "clearAssignment": "Clear assignment",
+    "noPeopleYet": "No people yet",
+    "relationship": {
+      "family": "Family",
+      "work": "Work",
+      "friend": "Friend",
+      "other": "Other",
+      "label": "Relationship"
+    },
+    "phone": "Phone",
+    "namePlaceholder": "Dad, Partner, Alice...",
+    "notesPlaceholder": "Any notes about this person...",
+    "editPerson": "Edit Person",
+    "newPerson": "New Person",
+    "createPerson": "Create Person",
+    "nameRequired": "Name is required",
+    "saveError": "Failed to save person",
+    "updated": "Person updated",
+    "created": "Person created",
+    "loadError": "Failed to load people",
+    "loadOneError": "Failed to load person",
+    "notFound": "Person not found.",
+    "linkedAccountBadge": "Linked account",
+    "assignedTasks_one": "{{count}} assigned task",
+    "assignedTasks_other": "{{count}} assigned tasks",
+    "noAssignedTasks": "No tasks assigned to {{name}}.",
+    "assignedProgress": "Assigned tasks · {{done}} of {{total}} done",
+    "editPersonTooltip": "Edit person",
+    "deletePersonTooltip": "Delete person"
   },
   "members": {
     "addTitle": "Add member",
@@ -3445,7 +3692,10 @@
     "previous": "Previous file",
     "next": "Next file",
     "renameError": "Could not save the title",
-    "confirmDelete": "Delete file?"
+    "confirmDelete": "Delete file?",
+    "loadContentFailed": "Failed to load file content",
+    "previewNotAvailable": "Preview not available",
+    "invalidFile": "Invalid file"
   },
   "area": {
     "loadError": "Failed to load areas"
@@ -3546,7 +3796,8 @@
     "title": "Templates",
     "myTemplates": "My Templates",
     "confirmDelete": "Delete Template",
-    "confirmDeleteMessage": "Delete \"{{name}}\"? Projects created from it will not be affected."
+    "confirmDeleteMessage": "Delete \"{{name}}\"? Projects created from it will not be affected.",
+    "copySuffix": "{{name}} (Copy)"
   },
   "feedback": {
     "title": "Send feedback",
@@ -3928,5 +4179,66 @@
     "deny": "Cancel",
     "unknownApp": "An app",
     "expired": "This link has expired or was already used. Start again from the app you are connecting."
-  }
+  },
+  "insights": {
+    "noArea": "No Area",
+    "balance": "Balance",
+    "burndown": {
+      "weeks4Ago": "4w ago",
+      "weeks3Ago": "3w ago",
+      "weeks2Ago": "2w ago",
+      "lastWeek": "Last week",
+      "title": "4-Week Burndown",
+      "completionSoon": "Tasks created (completion tracking coming soon)",
+      "loading": "Loading…",
+      "noData": "No task data"
+    },
+    "lifeBalance": {
+      "listAnd": "{{names}} and {{last}}",
+      "heavyMany": "{{areas}} hold {{pct}}% of your work.",
+      "heavyOne": "{{area}} holds {{pct}}% of your work.",
+      "lightOne": "{{areas}} has only {{pct}}%.",
+      "lightMany": "{{areas}} together have only {{pct}}%."
+    }
+  },
+  "shared": {
+    "copyCode": "Copy code",
+    "callout": {
+      "note": "Note",
+      "tip": "Tip",
+      "warning": "Warning",
+      "important": "Important",
+      "danger": "Danger"
+    },
+    "copied": "Copied",
+    "copiedBang": "Copied!",
+    "noteBadge": "NOTE:",
+    "noteNotFound": "Note not found",
+    "diagramHidden": "[Diagram hidden in preview]",
+    "tableHidden": "[Table content hidden in preview]",
+    "goal": {
+      "maintenance": "Maintenance",
+      "none": "No goal",
+      "inactive": "Inactive"
+    },
+    "mermaidRenderError": "Could not render Mermaid diagram",
+    "renderingDiagram": "Rendering diagram...",
+    "mermaidDiagram": "Mermaid diagram",
+    "selectDate": "Select date",
+    "selectDateTime": "Select date and time",
+    "dateAtTime": "{{date}} at {{time}}",
+    "select": "Select...",
+    "selectNumber": "Select number",
+    "selectOption": "Select option",
+    "sortItems": "Sort items",
+    "sortBy": "Sort by",
+    "noTimezonesMatching": "No timezones found matching \"{{query}}\""
+  },
+  "login": {
+    "illustrationAlt": "Login illustration"
+  },
+  "register": {
+    "illustrationAlt": "Registration illustration"
+  },
+  "noteCreation": "Create New Note"
 }

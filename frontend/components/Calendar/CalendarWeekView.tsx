@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getCurrentLocale } from '../../utils/dateUtils';
 import {
     format,
     startOfWeek,
@@ -107,7 +108,7 @@ const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
                                     : 'text-gray-400 dark:text-gray-500'
                             }`}
                         >
-                            {format(day, 'EEE')}
+                            {format(day, 'EEE', { locale: getCurrentLocale() })}
                         </div>
                         <div>
                             {isToday(day) ? (

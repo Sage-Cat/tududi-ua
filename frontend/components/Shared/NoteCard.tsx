@@ -103,7 +103,12 @@ const NoteCard: React.FC<NoteCardProps> = ({
                                     summaryMode={true}
                                 />
                             ) : (
-                                <p>No content preview available...</p>
+                                <p>
+                                    {t(
+                                        'notes.noContentPreview',
+                                        'No content preview available...'
+                                    )}
+                                </p>
                             )}
                         </div>
                     </div>

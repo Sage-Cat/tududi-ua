@@ -437,7 +437,10 @@ const GroupedTaskList: React.FC<GroupedTaskListProps> = ({
                                                 {dayTasks.length === 0 && (
                                                     <div className="text-center py-8 text-gray-400 dark:text-gray-600">
                                                         <p className="text-sm">
-                                                            No tasks scheduled
+                                                            {t(
+                                                                'tasks.noTasksScheduled',
+                                                                'No tasks scheduled'
+                                                            )}
                                                         </p>
                                                     </div>
                                                 )}
@@ -646,7 +649,10 @@ const GroupedTaskList: React.FC<GroupedTaskListProps> = ({
                                     )}
                                 </span>
                                 <span className="text-xs text-blue-600 dark:text-blue-400">
-                                    {group.instances.length} upcoming
+                                    {t('tasks.upcomingCount', {
+                                        count: group.instances.length,
+                                        defaultValue: '{{count}} upcoming',
+                                    })}
                                 </span>
                             </div>
                         )}
@@ -658,10 +664,15 @@ const GroupedTaskList: React.FC<GroupedTaskListProps> = ({
                             >
                                 <div className="text-xs text-gray-500 dark:text-gray-400 mb-2 flex items-center">
                                     <ArrowPathIcon className="h-3 w-3 mr-1" />
-                                    {formatRecurrence(
-                                        group.template.recurrence_type!
-                                    )}{' '}
-                                    instances
+                                    {t(
+                                        'tasks.recurrenceInstances',
+                                        '{{type}} instances',
+                                        {
+                                            type: formatRecurrence(
+                                                group.template.recurrence_type!
+                                            ),
+                                        }
+                                    )}
                                 </div>
                                 <div className={TASK_SHEET_CLASS}>
                                     {group.instances

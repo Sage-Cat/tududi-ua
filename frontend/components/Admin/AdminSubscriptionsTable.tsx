@@ -11,11 +11,12 @@ import {
     SortHeader,
     useSortedRows,
 } from './SortableTable';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 const formatMoney = (cents: number, currency: string | null) => {
     if (!currency) return '';
     try {
-        return new Intl.NumberFormat(undefined, {
+        return new Intl.NumberFormat(getIntlLocale(), {
             style: 'currency',
             currency,
         }).format(cents / 100);
@@ -25,7 +26,7 @@ const formatMoney = (cents: number, currency: string | null) => {
 };
 
 const formatDate = (value: string | null) =>
-    value ? new Date(value).toLocaleDateString() : '';
+    value ? new Date(value).toLocaleDateString(getIntlLocale()) : '';
 
 const time = (value: string | null) =>
     value ? new Date(value).getTime() : null;
@@ -45,7 +46,13 @@ const AdminSubscriptionsTable: React.FC = () => {
         try {
             setData(await fetchAdminSubscriptions());
         } catch (err: any) {
-            setError(err.message || 'Failed to load subscriptions');
+            setError(
+                err.message ||
+                    t(
+                        'admin.subscriptions.loadFailed',
+                        'Failed to load subscriptions'
+                    )
+            );
         } finally {
             setLoading(false);
         }

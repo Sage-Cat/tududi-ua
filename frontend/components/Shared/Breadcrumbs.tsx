@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { tagLabel } from '../../utils/tagLabel';
 import { ChevronRightIcon } from '@heroicons/react/20/solid';
 import { useStore } from '../../store/useStore';
 import { createUidSlug, extractUidFromSlug } from '../../utils/slugUtils';
@@ -122,7 +123,9 @@ const Breadcrumbs: React.FC = () => {
             const tag = tags.find((x) => x.uid === uid);
             crumbs = [
                 { label: t('sidebar.tags', 'Tags'), to: '/tags' },
-                { label: tag?.name || labelFromSlug(param) },
+                {
+                    label: tag ? tagLabel(tag.name, t) : labelFromSlug(param),
+                },
             ];
             break;
         }

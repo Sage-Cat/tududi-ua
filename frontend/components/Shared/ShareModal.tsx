@@ -79,7 +79,9 @@ const ShareModal: React.FC<ShareModalProps> = ({
             setRows(data.shares);
             setGroupShares(data.group_shares);
         } catch (err: any) {
-            setError(err.message || 'Failed to load shares');
+            setError(
+                err.message || t('shares.loadFailed', 'Failed to load shares')
+            );
             setRows([]);
             setGroupShares([]);
         } finally {
@@ -241,7 +243,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
                 notifySharesChanged(resourceUid);
             }
         } catch (err: any) {
-            setError(err.message || 'Failed to share');
+            setError(err.message || t('shares.shareFailed', 'Failed to share'));
         } finally {
             setSubmitting(false);
         }
@@ -254,7 +256,10 @@ const ShareModal: React.FC<ShareModalProps> = ({
             await refreshShares(resourceUid);
             notifySharesChanged(resourceUid);
         } catch (err: any) {
-            setError(err.message || 'Failed to revoke share');
+            setError(
+                err.message ||
+                    t('shares.revokeFailed', 'Failed to revoke share')
+            );
         }
     };
 
@@ -265,7 +270,10 @@ const ShareModal: React.FC<ShareModalProps> = ({
             await refreshShares(resourceUid);
             notifySharesChanged(resourceUid);
         } catch (err: any) {
-            setError(err.message || 'Failed to revoke share');
+            setError(
+                err.message ||
+                    t('shares.revokeFailed', 'Failed to revoke share')
+            );
         }
     };
 

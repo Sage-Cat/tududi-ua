@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 
@@ -20,10 +21,13 @@ const RecurrenceSelectDropdown: React.FC<RecurrenceSelectDropdownProps> = ({
     value,
     onChange,
     options,
-    placeholder = 'Select option',
+    placeholder: placeholderProp,
     disabled = false,
     className = '',
 }) => {
+    const { t } = useTranslation();
+    const placeholder =
+        placeholderProp ?? t('shared.selectOption', 'Select option');
     const [isOpen, setIsOpen] = useState(false);
     const [position, setPosition] = useState({
         top: 0,

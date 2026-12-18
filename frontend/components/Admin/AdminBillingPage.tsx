@@ -23,6 +23,7 @@ import {
     useSortedRows,
 } from './SortableTable';
 import AdminSubscriptionsTable from './AdminSubscriptionsTable';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 const AdminBillingPage: React.FC = () => {
     const { t } = useTranslation();
@@ -70,7 +71,10 @@ const AdminBillingPage: React.FC = () => {
                 setTotal(data.total);
                 setOnTrial(data.on_trial ?? 0);
             } catch (err: any) {
-                showErrorToast(err.message || 'Failed to load billing');
+                showErrorToast(
+                    err.message ||
+                        t('admin.billing.loadFailed', 'Failed to load billing')
+                );
             } finally {
                 setLoading(false);
             }
@@ -83,7 +87,7 @@ const AdminBillingPage: React.FC = () => {
     }, [load]);
 
     const formatDate = (value: string | null) =>
-        value ? new Date(value).toLocaleDateString() : '';
+        value ? new Date(value).toLocaleDateString(getIntlLocale()) : '';
 
     const formatTokens = (value: number) => {
         if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
@@ -117,7 +121,13 @@ const AdminBillingPage: React.FC = () => {
             setEditing(null);
             await load();
         } catch (err: any) {
-            showErrorToast(err.message || 'Failed to save override');
+            showErrorToast(
+                err.message ||
+                    t(
+                        'admin.billing.saveOverrideFailed',
+                        'Failed to save override'
+                    )
+            );
         } finally {
             setBusyUser(null);
         }
@@ -132,7 +142,13 @@ const AdminBillingPage: React.FC = () => {
             );
             await load();
         } catch (err: any) {
-            showErrorToast(err.message || 'Failed to remove override');
+            showErrorToast(
+                err.message ||
+                    t(
+                        'admin.billing.removeOverrideFailed',
+                        'Failed to remove override'
+                    )
+            );
         } finally {
             setBusyUser(null);
         }
@@ -147,7 +163,9 @@ const AdminBillingPage: React.FC = () => {
             );
             await load();
         } catch (err: any) {
-            showErrorToast(err.message || 'Sync failed');
+            showErrorToast(
+                err.message || t('profile.caldav.syncError', 'Sync failed')
+            );
         } finally {
             setBusyUser(null);
         }

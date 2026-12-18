@@ -20,6 +20,7 @@ import {
     TrashIcon,
     ArrowPathIcon,
 } from '@heroicons/react/24/outline';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 interface BackupRestoreProps {
     onImportSuccess?: () => void;
@@ -250,7 +251,7 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
 
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
-        return date.toLocaleString();
+        return date.toLocaleString(getIntlLocale());
     };
 
     const formatFileSize = (bytes: number) => {
@@ -498,7 +499,10 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
                                                                                     .item_counts
                                                                                     .tasks
                                                                             }{' '}
-                                                                            tasks
+                                                                            {t(
+                                                                                'tasks.tasks',
+                                                                                'tasks'
+                                                                            )}
                                                                         </span>
                                                                         <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                                                                             {
@@ -506,7 +510,10 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
                                                                                     .item_counts
                                                                                     .projects
                                                                             }{' '}
-                                                                            projects
+                                                                            {t(
+                                                                                'tags.stats.projects',
+                                                                                'projects'
+                                                                            )}
                                                                         </span>
                                                                         <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
                                                                             {
@@ -514,7 +521,10 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
                                                                                     .item_counts
                                                                                     .notes
                                                                             }{' '}
-                                                                            notes
+                                                                            {t(
+                                                                                'tags.stats.notes',
+                                                                                'notes'
+                                                                            )}
                                                                         </span>
                                                                         {backup
                                                                             .item_counts
@@ -659,7 +669,7 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
                                                     {(
                                                         selectedFile.size / 1024
                                                     ).toFixed(2)}{' '}
-                                                    KB
+                                                    {t('backup.unitKb', 'KB')}
                                                 </p>
                                             </div>
                                             {isValidating && (
@@ -706,7 +716,10 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
                                                                     .summary
                                                                     .tasks
                                                             }{' '}
-                                                            tasks
+                                                            {t(
+                                                                'tasks.tasks',
+                                                                'tasks'
+                                                            )}
                                                         </div>
                                                         <div className="flex items-center">
                                                             <CheckIcon className="h-4 w-4 mr-2 text-green-600" />
@@ -715,7 +728,10 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
                                                                     .summary
                                                                     .projects
                                                             }{' '}
-                                                            projects
+                                                            {t(
+                                                                'tags.stats.projects',
+                                                                'projects'
+                                                            )}
                                                         </div>
                                                         <div className="flex items-center">
                                                             <CheckIcon className="h-4 w-4 mr-2 text-green-600" />
@@ -724,7 +740,10 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
                                                                     .summary
                                                                     .notes
                                                             }{' '}
-                                                            notes
+                                                            {t(
+                                                                'tags.stats.notes',
+                                                                'notes'
+                                                            )}
                                                         </div>
                                                         <div className="flex items-center">
                                                             <CheckIcon className="h-4 w-4 mr-2 text-green-600" />
@@ -733,7 +752,10 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
                                                                     .summary
                                                                     .tags
                                                             }{' '}
-                                                            tags
+                                                            {t(
+                                                                'backup.unitTags',
+                                                                'tags'
+                                                            )}
                                                         </div>
                                                         <div className="flex items-center">
                                                             <CheckIcon className="h-4 w-4 mr-2 text-green-600" />
@@ -742,7 +764,10 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
                                                                     .summary
                                                                     .areas
                                                             }{' '}
-                                                            areas
+                                                            {t(
+                                                                'backup.unitAreas',
+                                                                'areas'
+                                                            )}
                                                         </div>
                                                         <div className="flex items-center">
                                                             <CheckIcon className="h-4 w-4 mr-2 text-green-600" />
@@ -751,7 +776,10 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
                                                                     .summary
                                                                     .views
                                                             }{' '}
-                                                            views
+                                                            {t(
+                                                                'backup.unitViews',
+                                                                'views'
+                                                            )}
                                                         </div>
                                                     </div>
                                                 </div>

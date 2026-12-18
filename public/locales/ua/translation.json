@@ -60,7 +60,8 @@
     "priority": "Пріоритет",
     "tags": "Теги",
     "breadcrumb": "Навігаційний ланцюжок",
-    "showLess": "Показати менше"
+    "showLess": "Показати менше",
+    "copy": "Копіювати"
   },
   "sidebar": {
     "dashboard": "Дашборд",
@@ -72,7 +73,7 @@
     "areas": "Області",
     "tags": "Теги",
     "today": "Сьогодні",
-    "total": "Total",
+    "total": "Усього",
     "upcoming": "Майбутні",
     "nextActions": "Наступні дії",
     "inbox": "Вхідні",
@@ -116,7 +117,8 @@
     "telegramProblem": "Проблема з підключенням Telegram",
     "resize": "Змінити ширину бічної панелі",
     "collapseViews": "Згорнути список переглядів",
-    "expandViews": "Розгорнути список переглядів"
+    "expandViews": "Розгорнути список переглядів",
+    "unpinItem": "Відкріпити {{name}}"
   },
   "navigation": {
     "home": "Головна",
@@ -261,7 +263,7 @@
     "openPanel": "Відкрити в бічній панелі",
     "reorderError": "Не вдалося зберегти порядок задач",
     "deleteConfirmTitle": "Видалити задачу",
-    "deleteConfirmMessage": "Ви впевнені, що хочете видалити «${task.name}»? Цю дію не можна скасувати.",
+    "deleteConfirmMessage": "Ви впевнені, що хочете видалити «{{name}}»? Цю дію не можна скасувати.",
     "noDue": "Без терміну",
     "overdueBy": "Прострочено на {{days}} д",
     "dueInDays": "Термін через {{days}} д",
@@ -270,7 +272,13 @@
     "progress": "Прогрес",
     "priority": "Пріоритет",
     "todayPlan": "План на сьогодні",
-    "startNow": "Розпочати зараз"
+    "startNow": "Розпочати зараз",
+    "noTasksScheduled": "Задач не заплановано",
+    "upcomingCount_one": "{{count}} майбутній",
+    "upcomingCount_other": "{{count}} майбутніх",
+    "recurrenceInstances": "Екземпляри: {{type}}",
+    "upcomingCount_few": "{{count}} майбутні",
+    "upcomingCount_many": "{{count}} майбутніх"
   },
   "timeline": {
     "activityTimeline": "Хронологія Активності",
@@ -518,12 +526,16 @@
       "selectAtLeastOneDay": "Будь ласка, виберіть принаймні один день",
       "deferUntilPlaceholder": "Виберіть дату та час для відкладення",
       "notePlaceholder": "Додати нотатку...",
-      "startDatePlaceholder": "Виберіть дату початку"
+      "startDatePlaceholder": "Виберіть дату початку",
+      "removeProject": "Прибрати проєкт «{{name}}»",
+      "hideProjects": "Сховати проєкти",
+      "showAllProjects": "Показати всі проєкти",
+      "noProjectsAvailable": "Немає доступних проєктів"
     },
     "title": "Назва",
     "description": "Опис",
     "dueDate": "Термін виконання",
-    "deferUntil": "Defer until",
+    "deferUntil": "Відкласти до",
     "priority": "Пріоритет",
     "status": "Статус",
     "assignedTo": "Призначено",
@@ -642,7 +654,7 @@
     "projectStatusUpdateFailed": "Не вдалося оновити статус проєкту",
     "permissionDenied": "Доступ заборонено",
     "failedToSaveTask": "Не вдалося зберегти задачу.",
-    "projectNameTooLong": "Назва проєкту має містити не більше ${MAX_NAME_LENGTH} символів",
+    "projectNameTooLong": "Назва проєкту має містити не більше {{max}} символів",
     "failedToDeleteProject": "Не вдалося видалити проєкт.",
     "failedToSaveProject": "Не вдалося зберегти проєкт.",
     "failedToDeleteArea": "Не вдалося видалити область.",
@@ -755,7 +767,148 @@
     "slashFile": "Зображення або файл",
     "slashFileHint": "Завантажте й розмістіть тут",
     "toggleDropdownMenu": "Відкрити або закрити меню",
-    "edit": "Редагувати"
+    "edit": "Редагувати",
+    "toolbar": {
+      "bold": "Жирний",
+      "italic": "Курсив",
+      "strikethrough": "Закреслений",
+      "inlineCode": "Рядковий код",
+      "heading1": "Заголовок 1",
+      "heading2": "Заголовок 2",
+      "heading3": "Заголовок 3",
+      "link": "Посилання"
+    },
+    "slash": {
+      "h1": {
+        "label": "Заголовок 1",
+        "description": "Великий заголовок розділу"
+      },
+      "h2": {
+        "label": "Заголовок 2",
+        "description": "Середній заголовок розділу"
+      },
+      "h3": {
+        "label": "Заголовок 3",
+        "description": "Малий заголовок розділу"
+      },
+      "bold": {
+        "label": "Жирний",
+        "description": "Жирний текст"
+      },
+      "italic": {
+        "label": "Курсив",
+        "description": "Курсивний текст"
+      },
+      "strikethrough": {
+        "label": "Закреслений",
+        "description": "Закреслений текст"
+      },
+      "code": {
+        "label": "Рядковий код",
+        "description": "Фрагмент коду в рядку"
+      },
+      "codeblock": {
+        "label": "Блок коду",
+        "description": "Блок коду з огорожею"
+      },
+      "quote": {
+        "label": "Цитата",
+        "description": "Блокова цитата"
+      },
+      "checklist": {
+        "label": "Список справ",
+        "description": "Пункт задачі з прапорцем"
+      },
+      "list": {
+        "label": "Маркований список",
+        "description": "Пункт невпорядкованого списку"
+      },
+      "ordered": {
+        "label": "Нумерований список",
+        "description": "Пункт впорядкованого списку"
+      },
+      "divider": {
+        "label": "Роздільник",
+        "description": "Горизонтальна лінія"
+      },
+      "link": {
+        "label": "Посилання",
+        "description": "Гіперпосилання"
+      },
+      "wikilink": {
+        "label": "Посилання на нотатку",
+        "description": "Посилання на іншу нотатку"
+      },
+      "callout-note": {
+        "label": "Виноска: Нотатка",
+        "description": "Інформаційна виноска"
+      },
+      "callout-tip": {
+        "label": "Виноска: Порада",
+        "description": "Виноска з порадою"
+      },
+      "callout-warning": {
+        "label": "Виноска: Попередження",
+        "description": "Виноска з попередженням"
+      },
+      "callout-important": {
+        "label": "Виноска: Важливо",
+        "description": "Виноска про важливе"
+      },
+      "callout-danger": {
+        "label": "Виноска: Небезпека",
+        "description": "Виноска про небезпеку"
+      },
+      "table": {
+        "label": "Таблиця",
+        "description": "Таблиця 3×3"
+      },
+      "mermaid": {
+        "label": "Діаграма",
+        "description": "Блок-схема Mermaid"
+      },
+      "date": {
+        "label": "Сьогоднішня дата",
+        "description": "Вставити поточну дату"
+      }
+    },
+    "changeProject": "Змінити проєкт",
+    "addProject": "Додати проєкт",
+    "changeTags": "Змінити теги",
+    "addTags": "Додати теги",
+    "saved": "Збережено",
+    "unsavedChanges": "Незбережені зміни",
+    "backgroundColor": "Колір тла",
+    "setBackgroundTo": "Встановити тло: {{color}}",
+    "selectProject": "Оберіть проєкт",
+    "newBadge": "Нова",
+    "unsaved": "Не збережено",
+    "markdownSupported": "підтримується Markdown",
+    "noPreviewContent": "Немає вмісту для перегляду. Перейдіть на вкладку «Редагувати», щоб додати вміст.",
+    "noMatchingNotes": "Немає відповідних нотаток",
+    "editorPlaceholder": "Пишіть нотатку тут... (підтримується Markdown)",
+    "blockMenu": {
+      "duplicate": "Дублювати",
+      "moveUp": "Перемістити вгору",
+      "moveDown": "Перемістити вниз",
+      "delete": "Видалити",
+      "insertBelow": "Вставити нижче",
+      "dragHint": "Перетягніть, щоб перемістити; клацніть, щоб побачити інші дії",
+      "turnInto": "Перетворити на",
+      "kind": {
+        "paragraph": "Текст",
+        "h1": "Заголовок 1",
+        "h2": "Заголовок 2",
+        "h3": "Заголовок 3",
+        "bullet": "Маркований список",
+        "ordered": "Нумерований список",
+        "todo": "Список справ",
+        "quote": "Цитата",
+        "code": "Код",
+        "callout": "Виноска"
+      }
+    },
+    "noContentPreview": "Попередній перегляд вмісту недоступний..."
   },
   "recurrence": {
     "none": "Немає",
@@ -781,9 +934,9 @@
     "months": "місяці",
     "advancedHint": "Для конкретних днів тижня або дати закінчення відкрийте повне завдання.",
     "recurring": "Повторювана",
-    "everyNDays": "Кожні ${recurrenceInterval} дн.",
-    "everyNWeeks": "Кожні ${recurrenceInterval} тиж.",
-    "everyNMonths": "Кожні ${recurrenceInterval} міс.",
+    "everyNDays": "Кожні {{count}} дн.",
+    "everyNWeeks": "Кожні {{count}} тиж.",
+    "everyNMonths": "Кожні {{count}} міс.",
     "completionBased": "Після завершення",
     "onDay": "У день",
     "until": "До",
@@ -945,7 +1098,11 @@
     "dropToUpload": "Перетягніть, щоб завантажити",
     "fewerFiles": "Показати менше",
     "noCompletedTasks": "Завершених задач немає.",
-    "noTasks": "Задач немає."
+    "noTasks": "Задач немає.",
+    "updateSuccess": "Проєкт успішно оновлено!",
+    "bannerBy": "Банер: {{name}}",
+    "bannerPreview": "Попередній перегляд банера",
+    "loadingDetails": "Завантаження проєкту..."
   },
   "profile": {
     "title": "Налаштування Профілю",
@@ -995,7 +1152,7 @@
       "ai": "ШІ Функції",
       "billing": "Тариф і оплата",
       "notifications": "Налаштування сповіщень",
-      "oidc": "OIDC/SSO",
+      "oidc": "Єдиний вхід (OIDC)",
       "caldav": "Синхронізація CalDAV",
       "calendars": "Календарі",
       "planning": "Планування",
@@ -1075,7 +1232,12 @@
       "8h": "8 годин",
       "12h": "12 годин",
       "daily": "1 день",
-      "weekly": "1 тиждень"
+      "weekly": "1 тиждень",
+      "hours_one": "{{count}} година",
+      "hours_other": "{{count}} годин",
+      "weekdays": "Будні",
+      "hours_few": "{{count}} години",
+      "hours_many": "{{count}} годин"
     },
     "frequencyHelp": "Виберіть, як часто ви хочете отримувати резюме завдань",
     "french": "Французька",
@@ -1494,7 +1656,10 @@
         "disconnect": "Відключити",
         "disconnected": "Застосунок відключено",
         "apiKeyNote": "Для застосунків без OAuth використовуйте ключ API, як описано нижче."
-      }
+      },
+      "copyFailed": "Не вдалося скопіювати в буфер обміну",
+      "configCopied": "Конфігурацію скопійовано в буфер обміну",
+      "loadConfigFailed": "Не вдалося завантажити конфігурацію MCP"
     },
     "oidcAddProvider": "Додати провайдера",
     "oidcAutoProvision": "Автоматично створювати нових користувачів",
@@ -1507,13 +1672,13 @@
     "oidcEnabledDescription": "Вмикає або вимикає вхід через SSO для всіх користувачів цього сервера.",
     "oidcNewProvider": "Новий провайдер",
     "oidcProviderAdminDomains": "Домени email адміністраторів (через кому)",
-    "oidcProviderClientId": "Client ID",
-    "oidcProviderClientSecret": "Client secret",
+    "oidcProviderClientId": "Ідентифікатор клієнта",
+    "oidcProviderClientSecret": "Секрет клієнта",
     "oidcProviderConfig": "Налаштування провайдера",
     "oidcProviderIssuer": "URL видавця (Issuer)",
     "oidcProviderName": "Назва",
-    "oidcProviderScope": "Scope",
-    "oidcProviderSlug": "Slug",
+    "oidcProviderScope": "Області доступу",
+    "oidcProviderSlug": "Коротка назва",
     "oidcRemoveProvider": "Видалити провайдера",
     "oidcSecretNotSet": "Обов'язково",
     "oidcSecretSet": "Задано (••••{{last4}}), залиште порожнім, щоб зберегти",
@@ -1542,7 +1707,11 @@
     "contentBackgroundDescription": "Показувати фото за основною областю вмісту. Фото беруться з Unsplash, авторство вказано.",
     "contentBackgroundNone": "Немає",
     "photoBy": "Фото:",
-    "photoOn": "на"
+    "photoOn": "на",
+    "telegramBotFallback": "Бот",
+    "avatarRemoved": "Фото успішно видалено",
+    "aiSettingsUpdateFailed": "Не вдалося оновити налаштування постачальника ШІ.",
+    "deleteAccountFailed": "Не вдалося видалити обліковий запис"
   },
   "task": {
     "suggestions": {
@@ -1556,7 +1725,7 @@
       "status": "Статус",
       "priority": "Пріоритет",
       "dueDate": "Термін виконання",
-      "deferUntil": "Defer until",
+      "deferUntil": "Відкласти до",
       "note": "Нотатка"
     },
     "create": "Створити",
@@ -1710,14 +1879,20 @@
     "inMinutes": "через {{count}} хв",
     "inHours": "через {{count}} год",
     "noArea": "Призначити до області",
-    "noUpcomingOccurrences": "Майбутніх повторень немає."
+    "noUpcomingOccurrences": "Майбутніх повторень немає.",
+    "noUidProvided": "Не вказано ідентифікатор задачі",
+    "notFoundShort": "Задачу не знайдено",
+    "assignmentUpdateError": "Не вдалося оновити виконавця",
+    "parentTaskBadge": "БАТЬКІВСЬКА ЗАДАЧА:",
+    "completedToast": "Задачу <b>«{{name}}»</b> завершено.",
+    "undoCompletionError": "Не вдалося скасувати завершення задачі."
   },
   "calendar": {
     "month": "Місяць",
     "week": "Тиждень",
     "day": "День",
     "today": "Сьогодні",
-    "total": "Total",
+    "total": "Усього",
     "addEvent": "Додати подію",
     "weekView": "Тижневий вигляд",
     "dayView": "Денний вигляд",
@@ -1741,7 +1916,7 @@
     "title": "Назва",
     "status": "Статус",
     "dueDate": "Термін виконання",
-    "deferUntil": "Defer until",
+    "deferUntil": "Відкласти до",
     "priority": "Пріоритет",
     "project": "Проєкт",
     "area": "Область",
@@ -1935,7 +2110,7 @@
   },
   "dateIndicators": {
     "today": "СЬОГОДНІ",
-    "total": "Total",
+    "total": "Усього",
     "tomorrow": "ЗАВТРА",
     "yesterday": "ВЧОРА",
     "nextWeek": "наступного тижня",
@@ -1947,7 +2122,7 @@
       "noName": "Ви переглядаєте завдання для конкретного проєкту. Використовуйте це місце для управління і відстеження завдань, пов'язаних з цим проєктом."
     },
     "today": "Це завдання, які слід виконати сьогодні або завдання, які ви запланували для негайної уваги. Використовуйте цей вид, щоб зосередитись на тому, що потрібно завершити сьогодні. Позначте завдання як виконані, оновіть їх статус або при необхідності скоригуйте терміни виконання.",
-    "total": "Total",
+    "total": "Усього",
     "inbox": "Вхідні - це місце, де знаходяться всі некатегоризовані завдання. Завдання, які не були призначені проєкту або не отримали терміну виконання, з'являться тут. Це ваша зона \"brain dump\", де ви можете швидко записати завдання і організувати їх пізніше.",
     "next": "Цей вид показує всі завдання, які можна виконати в найближчому майбутньому. Ці завдання готові до роботи і не мають довготривалих термінів. Це хороше місце для зосередження, коли ви шукаєте швидкого прогресу в завданнях.",
     "upcoming": "Цей вид виділяє завдання, які заплановані на наступний тиждень. Він допомагає вам готуватися і бути впереду термінів, даючи вам огляд роботи, яку вам потрібно виконати в найближчому майбутньому. Завдання з термінами виконання протягом наступних 7 днів з'являться тут.",
@@ -2066,7 +2241,11 @@
     "frequentlyUsed": "Часто вживані",
     "createTag": "+ Створити «{{name}}»",
     "pinTag": "Закріпити для швидкого доступу",
-    "progressSummary": "Прогрес тегу · виконано задач: {{done}} із {{total}}"
+    "progressSummary": "Прогрес тегу · виконано задач: {{done}} із {{total}}",
+    "systemNames": {
+      "someday": "коли-небудь",
+      "today": "сьогодні"
+    }
   },
   "pomodoro": {
     "play": "Грати",
@@ -2088,7 +2267,8 @@
     "quickInboxCapture": "Швидке захоплення вхідних",
     "userMenu": "Меню користувача",
     "collapseSidebar": "Згорнути бокову панель",
-    "expandSidebar": "Розгорнути бокову панель"
+    "expandSidebar": "Розгорнути бокову панель",
+    "userAvatar": "Аватар користувача"
   },
   "upload": {
     "uploading": "Завантаження..."
@@ -2193,7 +2373,8 @@
     "community": "Спільнота",
     "viewOnGitHub": "Переглянути на GitHub",
     "license": "Ліцензовано для особистого використання",
-    "builtBy": "Створено"
+    "builtBy": "Створено",
+    "officialWebsite": "Офіційний вебсайт"
   },
   "weekdaysFull": {
     "sunday": "Неділя",
@@ -2284,7 +2465,10 @@
         "yearly": "Щороку",
         "endsOn": "Закінчується {{date}}",
         "empty": "Платних клієнтів ще немає"
-      }
+      },
+      "loadFailed": "Не вдалося завантажити відомості про оплату",
+      "saveOverrideFailed": "Не вдалося зберегти перевизначення",
+      "removeOverrideFailed": "Не вдалося зняти перевизначення"
     },
     "dashboard": {
       "title": "Адмін",
@@ -2317,7 +2501,9 @@
       "activationHint": "{{n}} із {{total}} реєстрацій",
       "weeklyUsers": "Тижневі користувачі",
       "weeklyUsersHint": "створили щось",
-      "selfHostedUsers": "на власному сервері · нових сьогодні: {{n}}"
+      "selfHostedUsers": "на власному сервері · нових сьогодні: {{n}}",
+      "overviewFailedApi": "Не вдалося завантажити огляд.",
+      "loadFailed": "Не вдалося завантажити панель"
     },
     "waitlist": {
       "title": "Список очікування",
@@ -2335,7 +2521,9 @@
       "removeFailed": "Не вдалося видалити запис",
       "ipAddress": "IP-адреса",
       "removeTitle": "Видалити адресу",
-      "confirmRemove": "Видалити {{email}} зі списку очікування? Цю дію не можна скасувати."
+      "confirmRemove": "Видалити {{email}} зі списку очікування? Цю дію не можна скасувати.",
+      "loadFailed": "Не вдалося завантажити список очікування",
+      "exportFailed": "Не вдалося експортувати список очікування"
     },
     "passwordInviteHint": "Залиште порожнім, щоб надіслати запрошення на електронну пошту",
     "invitationSent": "Запрошення на електронну пошту надіслано на {{email}}",
@@ -2483,7 +2671,8 @@
       "deleteTitle": "Видалити відгук",
       "confirmDelete": "Видалити цей відгук? Цю дію не можна скасувати.",
       "statusOpen": "Відкрито",
-      "statusResolved": "Розв'язано"
+      "statusResolved": "Розв'язано",
+      "loadFailed": "Не вдалося завантажити відгуки"
     },
     "userStatus": {
       "title": "Користувачі",
@@ -2529,7 +2718,9 @@
         "people": "Люди",
         "views": "Перегляди",
         "inbox": "Вхідні"
-      }
+      },
+      "loadFailedApi": "Не вдалося завантажити користувачів.",
+      "loadFailed": "Не вдалося завантажити користувачів"
     },
     "userEmails": {
       "title": "Листи",
@@ -2563,7 +2754,10 @@
         "emptyAccount": "Обліковий запис досі порожній",
         "comeBack": "Повернення після перерви",
         "deletionWarning": "Обліковий запис буде видалено"
-      }
+      },
+      "loadFailed": "Не вдалося завантажити листи",
+      "buildFailed": "Не вдалося підготувати лист",
+      "sendFailed": "Не вдалося надіслати лист"
     },
     "userFilter": {
       "filter": "Фільтр",
@@ -2574,7 +2768,7 @@
       "signedUp": "Зареєструвалися",
       "member": "Додані як учасники",
       "invited": "Запрошення очікує",
-      "verification": "Email",
+      "verification": "Ел. пошта",
       "verified": "Підтверджено",
       "unverified": "Не підтверджено",
       "activity": "Активність",
@@ -2682,11 +2876,15 @@
       "used": "Використано",
       "limit": "Ліміт",
       "remaining": "Залишилось",
-      "empty": "Користувачів ще немає"
+      "empty": "Користувачів ще немає",
+      "loadFailed": "Не вдалося завантажити використання ШІ"
     },
     "userDeletedSuccessfully": "Користувача успішно видалено",
     "insights": {
       "title": "Що впадає в око"
+    },
+    "subscriptions": {
+      "loadFailed": "Не вдалося завантажити підписки"
     }
   },
   "shares": {
@@ -2742,7 +2940,10 @@
     "selectPersonError": "Виберіть людину",
     "alreadyHasAccess": "уже має доступ",
     "someoneElseByEmail": "Хтось інший, за email",
-    "you": "ви"
+    "you": "ви",
+    "loadFailed": "Не вдалося завантажити доступи",
+    "shareFailed": "Не вдалося надати доступ",
+    "revokeFailed": "Не вдалося скасувати доступ"
   },
   "views": {
     "title": "Розумні перегляди",
@@ -2758,7 +2959,7 @@
     "searchText": "Текст пошуку",
     "priority": "Пріоритет",
     "dueDate": "Термін виконання",
-    "deferUntil": "Defer until",
+    "deferUntil": "Відкласти до",
     "noCriteriaSet": "Не встановлено жодних конкретних критеріїв",
     "priorityLabel": "Пріоритет:",
     "dueLabel": "Термін:",
@@ -2781,7 +2982,9 @@
     "view": "Перегляд",
     "progressSummary": "Прогрес перегляду · виконано задач: {{done}} із {{total}}",
     "sortTasks": "Сортувати задачі",
-    "filters": "фільтри"
+    "filters": "фільтри",
+    "noItemsMatching": "Немає елементів, що відповідають критеріям перегляду",
+    "loadingView": "Завантаження перегляду..."
   },
   "search": {
     "placeholder": "Шукати завдання, проєкти, нотатки...",
@@ -2839,7 +3042,10 @@
       "hasNoDueDate": "не має терміну",
       "isAssignedToProject": "призначено проєкту",
       "hasNoProject": "не має проєкту"
-    }
+    },
+    "viewSaved": "Перегляд успішно збережено!",
+    "viewNow": "Відкрити",
+    "searching": "Пошук..."
   },
   "subtasks": {
     "placeholder": "Додати підзадачу...",
@@ -2895,7 +3101,11 @@
     "adminInstanceNote": "Оскільки ви адміністратор, ваша резервна копія містить усі облікові записи цього сервера з їхніми даними та хешами паролів. Відновлення на новій установці поверне всіх. Зберігайте файл так само надійно, як базу даних.",
     "accountsCount_one": "Інших облікових записів: {{count}}",
     "accountsCount_other": "Інших облікових записів: {{count}}",
-    "delete": "Видалити"
+    "delete": "Видалити",
+    "unitTags": "теги",
+    "unitAreas": "області",
+    "unitViews": "перегляди",
+    "unitKb": "КБ"
   },
   "notifications": {
     "table": {
@@ -2904,7 +3114,7 @@
     "channels": {
       "inApp": "В додатку",
       "email": "Електронна пошта",
-      "push": "Push",
+      "push": "Пуш-сповіщення",
       "telegram": "Telegram",
       "apprise": "Apprise"
     },
@@ -3266,7 +3476,8 @@
     "itemsToProcess_one": "Потрібно розібрати: {{count}}",
     "itemsToProcess_few": "Потрібно розібрати: {{count}}",
     "itemsToProcess_many": "Потрібно розібрати: {{count}}",
-    "overview": "Огляд"
+    "overview": "Огляд",
+    "allNProjectsHaveActions": "Усі активні проєкти ({{count}}) мають наступну дію."
   },
   "billing": {
     "title": "Тариф і оплата",
@@ -3336,7 +3547,14 @@
     "seatsContactHint": "Напишіть на {{email}}, і ми додамо місця до вашого тарифу.",
     "contactUs": "Зв'язатися з нами",
     "changePlan": "Змінити тариф",
-    "planChanged": "Ваш тариф змінено."
+    "planChanged": "Ваш тариф змінено.",
+    "loadFailed": "Не вдалося завантажити відомості про оплату",
+    "checkoutFailed": "Не вдалося оформити оплату",
+    "changePlanFailed": "Не вдалося змінити тариф",
+    "portalFailed": "Не вдалося відкрити портал оплати",
+    "plansLoadFailed": "Не вдалося завантажити тарифи",
+    "startCheckoutFailed": "Не вдалося розпочати оформлення оплати",
+    "defaultProvider": "наш платіжний сервіс"
   },
   "subscription": {
     "title": "Підписка",
@@ -3434,7 +3652,40 @@
     "archivedBadge": "в архіві",
     "deletePerson": "Видалити людину",
     "deleteConfirm": "Ви справді хочете видалити «{{name}}»? Цю дію не можна скасувати.",
-    "contact": "Контакт"
+    "contact": "Контакт",
+    "unassigned": "Не призначено",
+    "nameMe": "{{name}} (я)",
+    "clearAssignment": "Скасувати призначення",
+    "noPeopleYet": "Поки немає людей",
+    "relationship": {
+      "family": "Родина",
+      "work": "Робота",
+      "friend": "Друг",
+      "other": "Інше",
+      "label": "Стосунки"
+    },
+    "phone": "Телефон",
+    "namePlaceholder": "Тато, партнер, Аліса...",
+    "notesPlaceholder": "Будь-які нотатки про цю людину...",
+    "editPerson": "Редагувати людину",
+    "newPerson": "Нова людина",
+    "createPerson": "Створити людину",
+    "nameRequired": "Вкажіть ім'я",
+    "saveError": "Не вдалося зберегти людину",
+    "updated": "Людину оновлено",
+    "created": "Людину створено",
+    "loadError": "Не вдалося завантажити людей",
+    "loadOneError": "Не вдалося завантажити людину",
+    "notFound": "Людину не знайдено.",
+    "linkedAccountBadge": "Пов'язаний обліковий запис",
+    "assignedTasks_one": "{{count}} призначене завдання",
+    "assignedTasks_other": "{{count}} призначених завдань",
+    "noAssignedTasks": "Призначених завдань немає ({{name}}).",
+    "assignedProgress": "Призначені завдання · {{done}} з {{total}} виконано",
+    "editPersonTooltip": "Редагувати людину",
+    "deletePersonTooltip": "Видалити людину",
+    "assignedTasks_few": "{{count}} призначені завдання",
+    "assignedTasks_many": "{{count}} призначених завдань"
   },
   "members": {
     "addTitle": "Додати учасника",
@@ -3841,7 +4092,8 @@
     "title": "Шаблони",
     "myTemplates": "Мої шаблони",
     "confirmDelete": "Видалити шаблон",
-    "confirmDeleteMessage": "Видалити «{{name}}»? Проєкти, створені на його основі, не зміняться."
+    "confirmDeleteMessage": "Видалити «{{name}}»? Проєкти, створені на його основі, не зміняться.",
+    "copySuffix": "{{name}} (копія)"
   },
   "publicNote": {
     "linkedNoteNotShared": "Ця нотатка не опублікована.",
@@ -3994,13 +4246,13 @@
     },
     "tasksSheet": "Завдання",
     "columns": {
-      "uid": "UID",
+      "uid": "Ідентифікатор",
       "name": "Назва",
       "project": "Проєкт",
       "area": "Область",
       "parent": "Батьківське",
       "parentUid": "UID батьківського",
-      "wbs": "WBS",
+      "wbs": "ІСР",
       "status": "Статус",
       "priority": "Пріоритет",
       "start": "Початок",
@@ -4274,7 +4526,10 @@
     "previous": "Попередній файл",
     "next": "Наступний файл",
     "renameError": "Не вдалося зберегти назву",
-    "confirmDelete": "Видалити файл?"
+    "confirmDelete": "Видалити файл?",
+    "loadContentFailed": "Не вдалося завантажити вміст файлу",
+    "previewNotAvailable": "Попередній перегляд недоступний",
+    "invalidFile": "Недійсний файл"
   },
   "feedback": {
     "title": "Надіслати відгук",
@@ -4361,5 +4616,66 @@
     "neglected": "Відкрита робота без руху {{days}} дн.",
     "nothingNeglected": "Нічого не занедбано.",
     "goals": "Прогрес цілей"
-  }
+  },
+  "insights": {
+    "noArea": "Без області",
+    "balance": "Баланс",
+    "burndown": {
+      "weeks4Ago": "4 тиж. тому",
+      "weeks3Ago": "3 тиж. тому",
+      "weeks2Ago": "2 тиж. тому",
+      "lastWeek": "Минулий тиждень",
+      "title": "Діаграма згоряння за 4 тижні",
+      "completionSoon": "Створені задачі (відстеження виконання незабаром)",
+      "loading": "Завантаження…",
+      "noData": "Немає даних про задачі"
+    },
+    "lifeBalance": {
+      "listAnd": "{{names}} та {{last}}",
+      "heavyMany": "{{areas}} становлять {{pct}}% вашої роботи.",
+      "heavyOne": "«{{area}}» становить {{pct}}% вашої роботи.",
+      "lightOne": "На «{{areas}}» припадає лише {{pct}}%.",
+      "lightMany": "На {{areas}} разом припадає лише {{pct}}%."
+    }
+  },
+  "shared": {
+    "copyCode": "Копіювати код",
+    "callout": {
+      "note": "Нотатка",
+      "tip": "Порада",
+      "warning": "Попередження",
+      "important": "Важливо",
+      "danger": "Небезпека"
+    },
+    "copied": "Скопійовано",
+    "copiedBang": "Скопійовано!",
+    "noteBadge": "НОТАТКА:",
+    "noteNotFound": "Нотатку не знайдено",
+    "diagramHidden": "[Діаграму приховано в попередньому перегляді]",
+    "tableHidden": "[Вміст таблиці приховано в попередньому перегляді]",
+    "goal": {
+      "maintenance": "Підтримка",
+      "none": "Без цілі",
+      "inactive": "Неактивні"
+    },
+    "mermaidRenderError": "Не вдалося відобразити діаграму Mermaid",
+    "renderingDiagram": "Відображення діаграми...",
+    "mermaidDiagram": "Діаграма Mermaid",
+    "selectDate": "Оберіть дату",
+    "selectDateTime": "Оберіть дату й час",
+    "dateAtTime": "{{date}} о {{time}}",
+    "select": "Оберіть...",
+    "selectNumber": "Оберіть число",
+    "selectOption": "Оберіть варіант",
+    "sortItems": "Сортування елементів",
+    "sortBy": "Сортувати за",
+    "noTimezonesMatching": "Часових поясів за запитом «{{query}}» не знайдено"
+  },
+  "login": {
+    "illustrationAlt": "Ілюстрація входу"
+  },
+  "register": {
+    "illustrationAlt": "Ілюстрація реєстрації"
+  },
+  "noteCreation": "Створити нотатку"
 }

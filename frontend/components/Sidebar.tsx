@@ -28,6 +28,7 @@ import { useStore } from '../store/useStore';
 import type { SidebarVisibleSections } from './Profile/types';
 import { sidebarPercentToRem } from '../utils/sidebarWidth';
 import type { SidebarSectionId } from '../utils/sidebarLayout';
+import { useTranslation } from 'react-i18next';
 
 interface SidebarProps {
     isSidebarOpen: boolean;
@@ -101,6 +102,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     const isSectionVisible = (key: keyof SidebarVisibleSections) =>
         visibleSections[key] !== false;
 
+    const { t } = useTranslation();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
     const toggleDropdown = () => {
@@ -234,7 +236,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                             type="button"
                             onClick={() => setIsSidebarOpen(false)}
                             className="p-2 max-sm:h-12 max-sm:w-12 max-sm:flex max-sm:items-center max-sm:justify-center rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-300/50 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                            aria-label="Collapse Sidebar"
+                            aria-label={t(
+                                'navbar.collapseSidebar',
+                                'Collapse Sidebar'
+                            )}
                             data-testid="sidebar-collapse"
                         >
                             <SidebarPanelIcon className="h-5 w-5 max-sm:h-7 max-sm:w-7" />

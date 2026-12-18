@@ -11,7 +11,12 @@ import {
     ExclamationTriangleIcon,
     SparklesIcon,
 } from '@heroicons/react/24/outline';
-import { getTodayDateString, getTomorrowDateString, getYesterdayDateString } from '../../utils/dateUtils';
+import {
+    getIntlLocale,
+    getTodayDateString,
+    getTomorrowDateString,
+    getYesterdayDateString,
+} from '../../utils/dateUtils';
 
 interface TaskTimelineProps {
     taskUid: string | undefined;
@@ -189,7 +194,7 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
         if (dateOnly === yesterday) return t('dateIndicators.yesterday');
 
         // Return formatted date (e.g., "Jul 15, 2025")
-        return date.toLocaleDateString(undefined, {
+        return date.toLocaleDateString(getIntlLocale(), {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
@@ -204,19 +209,25 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
         const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
         const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-        if (diffMinutes < 1) return 'Just now';
-        if (diffMinutes < 60) return `${diffMinutes}m ago`;
-        if (diffHours < 24) return `${diffHours}h ago`;
-        if (diffDays < 7) return `${diffDays}d ago`;
+        if (diffMinutes < 1) return t('timeline.justNow', 'Just now');
+        if (diffMinutes < 60) return t('timeline.minutesAgo', '{{minutes}}m ago', {
+                minutes: diffMinutes,
+            });
+        if (diffHours < 24) return t('timeline.hoursAgo', '{{hours}}h ago', {
+                hours: diffHours,
+            });
+        if (diffDays < 7) return t('timeline.daysAgo', '{{days}}d ago', { days: diffDays });
 
-        return date.toLocaleDateString();
+        return date.toLocaleDateString(getIntlLocale());
     };
 
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center h-32 text-gray-500 dark:text-gray-400">
                 <ClockIcon className="h-6 w-6 mb-2 animate-spin" />
-                <span className="text-sm">Loading timeline...</span>
+                <span className="text-sm">
+                    {t('timeline.loadingTimeline', 'Loading timeline...')}
+                </span>
             </div>
         );
     }
@@ -235,7 +246,10 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
             <div className="flex flex-col items-center justify-center h-32 text-gray-500 dark:text-gray-400">
                 <SparklesIcon className="h-6 w-6 mb-2" />
                 <span className="text-sm text-center">
-                    Timeline will appear after saving
+                    {t(
+                        'timeline.timelineWillAppear',
+                        'Timeline will appear after saving'
+                    )}
                 </span>
             </div>
         );

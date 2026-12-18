@@ -188,7 +188,11 @@ const ProjectDropdown: React.FC<ProjectDropdownProps> = ({
                                 type="button"
                                 onClick={onClearProject}
                                 className="ml-1.5 text-blue-600 dark:text-blue-300 hover:text-blue-800 dark:hover:text-blue-100 focus:outline-none"
-                                aria-label={`Remove project ${selectedProject.name}`}
+                                aria-label={t(
+                                    'forms.task.removeProject',
+                                    'Remove project {{name}}',
+                                    { name: selectedProject.name }
+                                )}
                             >
                                 &times;
                             </button>
@@ -221,8 +225,14 @@ const ProjectDropdown: React.FC<ProjectDropdownProps> = ({
                             className="absolute inset-y-0 right-0 flex items-center pr-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                             aria-label={
                                 dropdownOpen
-                                    ? 'Hide projects'
-                                    : 'Show all projects'
+                                    ? t(
+                                          'forms.task.hideProjects',
+                                          'Hide projects'
+                                      )
+                                    : t(
+                                          'forms.task.showAllProjects',
+                                          'Show all projects'
+                                      )
                             }
                         >
                             {dropdownOpen ? (
@@ -280,7 +290,10 @@ const ProjectDropdown: React.FC<ProjectDropdownProps> = ({
                                           'forms.task.noMatchingProjects',
                                           'No matching projects'
                                       )
-                                    : 'No projects available'}
+                                    : t(
+                                          'forms.task.noProjectsAvailable',
+                                          'No projects available'
+                                      )}
                             </div>
                         );
                     })()}

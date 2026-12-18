@@ -55,7 +55,13 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
             );
             window.location.href = '/login';
         } catch (err: any) {
-            setDeleteError(err.message || 'Failed to delete account');
+            setDeleteError(
+                err.message ||
+                    t(
+                        'profile.deleteAccountFailed',
+                        'Failed to delete account'
+                    )
+            );
             setDeleting(false);
         }
     };

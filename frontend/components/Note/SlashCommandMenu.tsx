@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { EditorView } from '@codemirror/view';
 import { formatLongDate } from '../../utils/dateUtils';
 
@@ -254,10 +255,18 @@ const SlashCommandMenu: React.FC<SlashCommandMenuProps> = ({
     onClose,
     extraCommands = [],
 }) => {
-    const commands = filterCommands(filter, [
-        ...SLASH_COMMANDS,
-        ...extraCommands,
-    ]);
+    const { t } = useTranslation();
+    const commands = filterCommands(
+        filter,
+        [...SLASH_COMMANDS, ...extraCommands].map((cmd) => ({
+            ...cmd,
+            label: t(`notes.slash.${cmd.id}.label`, cmd.label),
+            description: t(
+                `notes.slash.${cmd.id}.description`,
+                cmd.description
+            ),
+        }))
+    );
     const [activeIndex, setActiveIndex] = useState(0);
     const listRef = useRef<HTMLDivElement>(null);
     const activeItemRef = useRef<HTMLButtonElement | null>(null);

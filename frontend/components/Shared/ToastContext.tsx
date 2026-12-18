@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     CheckCircleIcon,
     ExclamationTriangleIcon,
@@ -92,6 +93,7 @@ const ToastComponent: React.FC<{
     onUndo?: () => void;
     style?: React.CSSProperties;
 }> = ({ message, type, onClose, onUndo, style }) => {
+    const { t } = useTranslation();
     return (
         <div
             className={`px-4 py-3 rounded-lg shadow-md text-white transition-all duration-300 ${
@@ -113,7 +115,7 @@ const ToastComponent: React.FC<{
                         onClick={onUndo}
                         className="flex-shrink-0 text-sm font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity"
                     >
-                        Undo
+                        {t('capture.undo', 'Undo')}
                     </button>
                 )}
                 <button

@@ -686,7 +686,10 @@ const App: React.FC = () => {
                                             <React.Suspense
                                                 fallback={
                                                     <div className="p-4">
-                                                        Loading...
+                                                        {i18n.t(
+                                                            'common.loading',
+                                                            'Loading...'
+                                                        )}
                                                     </div>
                                                 }
                                             >
@@ -711,7 +714,10 @@ const App: React.FC = () => {
                                             <React.Suspense
                                                 fallback={
                                                     <div className="p-4">
-                                                        Loading...
+                                                        {i18n.t(
+                                                            'common.loading',
+                                                            'Loading...'
+                                                        )}
                                                     </div>
                                                 }
                                             >
@@ -736,7 +742,10 @@ const App: React.FC = () => {
                                             <React.Suspense
                                                 fallback={
                                                     <div className="p-4">
-                                                        Loading...
+                                                        {i18n.t(
+                                                            'common.loading',
+                                                            'Loading...'
+                                                        )}
                                                     </div>
                                                 }
                                             >
@@ -761,7 +770,10 @@ const App: React.FC = () => {
                                             <React.Suspense
                                                 fallback={
                                                     <div className="p-4">
-                                                        Loading...
+                                                        {i18n.t(
+                                                            'common.loading',
+                                                            'Loading...'
+                                                        )}
                                                     </div>
                                                 }
                                             >
@@ -786,7 +798,10 @@ const App: React.FC = () => {
                                             <React.Suspense
                                                 fallback={
                                                     <div className="p-4">
-                                                        Loading...
+                                                        {i18n.t(
+                                                            'common.loading',
+                                                            'Loading...'
+                                                        )}
                                                     </div>
                                                 }
                                             >
@@ -811,7 +826,10 @@ const App: React.FC = () => {
                                             <React.Suspense
                                                 fallback={
                                                     <div className="p-4">
-                                                        Loading...
+                                                        {i18n.t(
+                                                            'common.loading',
+                                                            'Loading...'
+                                                        )}
                                                     </div>
                                                 }
                                             >

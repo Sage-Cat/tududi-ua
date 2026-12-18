@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { EditorView, WidgetType } from '@codemirror/view';
+import i18n from '../../../i18n';
 import MermaidDiagram from '../../Shared/MermaidDiagram';
 import { CALLOUT_CONFIG, CalloutType } from '../../Shared/CalloutBlock';
 import { isSafeImageUrl, renderInline } from './inlineMarkdown';
@@ -107,7 +108,12 @@ export class CalloutTitleWidget extends WidgetType {
         icon.setAttribute('aria-hidden', 'true');
         icon.textContent = config.icon;
         const label = document.createElement('span');
-        label.textContent = this.title || config.defaultLabel;
+        label.textContent =
+            this.title ||
+            i18n.t(
+                `shared.callout.${this.type.toLowerCase()}`,
+                config.defaultLabel
+            );
         el.append(icon, label);
         return el;
     }
@@ -140,8 +146,8 @@ export class CodeLangWidget extends WidgetType {
         const copy = document.createElement('button');
         copy.type = 'button';
         copy.className = 'cm-md-code-copy';
-        copy.title = 'Copy code';
-        copy.setAttribute('aria-label', 'Copy code');
+        copy.title = i18n.t('shared.copyCode', 'Copy code');
+        copy.setAttribute('aria-label', i18n.t('shared.copyCode', 'Copy code'));
         copy.innerHTML = COPY_ICON;
         // Keep the press from placing the caret in the block, which would
         // swap it for its source before the click lands.
@@ -154,10 +160,10 @@ export class CodeLangWidget extends WidgetType {
             event.stopPropagation();
             void navigator.clipboard?.writeText(this.code).then(() => {
                 copy.innerHTML = CHECK_ICON;
-                copy.title = 'Copied';
+                copy.title = i18n.t('shared.copied', 'Copied');
                 window.setTimeout(() => {
                     copy.innerHTML = COPY_ICON;
-                    copy.title = 'Copy code';
+                    copy.title = i18n.t('shared.copyCode', 'Copy code');
                 }, 1500);
             });
         });

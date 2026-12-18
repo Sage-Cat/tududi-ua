@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { UserIcon } from '@heroicons/react/24/outline';
 
 interface PersonHeroProps {
@@ -22,6 +23,7 @@ const PersonHero: React.FC<PersonHeroProps> = ({
     doneCount,
     totalCount,
 }) => {
+    const { t } = useTranslation();
     const percent =
         totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
 
@@ -65,7 +67,11 @@ const PersonHero: React.FC<PersonHeroProps> = ({
                 <div className="space-y-2">
                     <div className="flex items-baseline justify-between gap-3 text-xs text-gray-500 tabular-nums dark:text-gray-400">
                         <span>
-                            Assigned tasks · {doneCount} of {totalCount} done
+                            {t(
+                                'people.assignedProgress',
+                                'Assigned tasks · {{done}} of {{total}} done',
+                                { done: doneCount, total: totalCount }
+                            )}
                         </span>
                         <span className="text-xl font-semibold text-gray-900 dark:text-gray-100">
                             {percent}

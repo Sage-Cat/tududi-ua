@@ -253,7 +253,10 @@ const BannerEditModal: React.FC<BannerEditModalProps> = ({
                                                                   imagePreview
                                                               )
                                                     }
-                                                    alt="Banner preview"
+                                                    alt={t(
+                                                        'project.bannerPreview',
+                                                        'Banner preview'
+                                                    )}
                                                     className="w-full h-48 object-cover rounded-md border border-gray-300 dark:border-gray-600"
                                                 />
                                                 <button
@@ -295,7 +298,13 @@ const BannerEditModal: React.FC<BannerEditModalProps> = ({
                                                         src={getAssetPath(
                                                             banner.url
                                                         )}
-                                                        alt={`Banner by ${banner.creator}`}
+                                                        alt={t(
+                                                            'project.bannerBy',
+                                                            'Banner by {{name}}',
+                                                            {
+                                                                name: banner.creator,
+                                                            }
+                                                        )}
                                                         className="w-full h-24 object-cover"
                                                     />
                                                     <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-60 text-white text-xs px-2 py-1 text-center">

@@ -34,12 +34,14 @@ interface DateTimePickerProps {
 const DateTimePicker: React.FC<DateTimePickerProps> = ({
     value,
     onChange,
-    placeholder = 'Select date and time',
+    placeholder: placeholderProp,
     disabled = false,
     className = '',
     renderTrigger,
 }) => {
     const { t, i18n } = useTranslation();
+    const placeholder =
+        placeholderProp ?? t('shared.selectDateTime', 'Select date and time');
     const displayLocale = useMemo(
         () => resolveUserLocale(i18n?.language),
         [i18n?.language]
@@ -58,20 +60,11 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
     const dropdownRef = useRef<HTMLDivElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
 
-    const months = [
-        'January',
-        'February',
-        'March',
-        'April',
-        'May',
-        'June',
-        'July',
-        'August',
-        'September',
-        'October',
-        'November',
-        'December',
-    ];
+    const months = Array.from({ length: 12 }, (_, i) =>
+        new Date(2000, i, 1).toLocaleDateString(displayLocale, {
+            month: 'long',
+        })
+    );
 
     // Generate time options in 15-minute increments
     const generateTimeOptions = () => {
@@ -88,7 +81,12 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
 
     const timeOptions = generateTimeOptions();
 
-    const getAllDays = () => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const getAllDays = () =>
+        Array.from({ length: 7 }, (_, i) =>
+            new Date(2023, 0, 1 + i).toLocaleDateString(displayLocale, {
+                weekday: 'short',
+            })
+        );
     const getDaysOfWeek = () => {
         const allDays = getAllDays();
         return [
@@ -137,7 +135,10 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
             minute: '2-digit',
         });
 
-        return `${dateStr} at ${timeStr}`;
+        return t('shared.dateAtTime', '{{date}} at {{time}}', {
+            date: dateStr,
+            time: timeStr,
+        });
     };
 
     useEffect(() => {
@@ -472,7 +473,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
                         {/* Time Picker */}
                         <div className="border-t border-gray-200 dark:border-gray-600 p-3">
                             <label className="text-xs font-medium text-gray-700 dark:text-gray-300 block mb-2">
-                                Time
+                                {t('calendar.time', 'Time')}
                             </label>
                             <select
                                 value={selectedTime}
@@ -517,7 +518,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
                                 }}
                                 className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
                             >
-                                Now
+                                {t('dailyPlan.now', 'Now')}
                             </button>
                             <div className="flex space-x-2">
                                 {value && (
@@ -526,7 +527,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
                                         onClick={handleClear}
                                         className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
                                     >
-                                        Clear
+                                        {t('common.clear', 'Clear')}
                                     </button>
                                 )}
                                 <button
@@ -535,7 +536,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
                                     disabled={!selectedDate}
                                     className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    Apply
+                                    {t('focus.apply', 'Apply')}
                                 </button>
                             </div>
                         </div>

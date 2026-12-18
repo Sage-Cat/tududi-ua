@@ -29,7 +29,7 @@ const FilterDropdown: React.FC<FilterDropdownProps> = ({
     options,
     value,
     onChange,
-    placeholder = 'Select...',
+    placeholder: placeholderProp,
     size = 'desktop',
     autoWidth = false,
     fill = false,
@@ -38,6 +38,7 @@ const FilterDropdown: React.FC<FilterDropdownProps> = ({
     className = '',
 }) => {
     const { t } = useTranslation();
+    const placeholder = placeholderProp ?? t('shared.select', 'Select...');
     const [isOpen, setIsOpen] = useState(false);
     const [search, setSearch] = useState('');
     const dropdownRef = useRef<HTMLDivElement>(null);

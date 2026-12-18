@@ -1,4 +1,5 @@
 import { EditorView, ViewPlugin, ViewUpdate } from '@codemirror/view';
+import i18n from '../../../i18n';
 import {
     Block,
     BlockKind,
@@ -82,7 +83,10 @@ class BlockHandlePlugin {
         this.plusBtn.type = 'button';
         this.plusBtn.className = 'cm-block-handle-btn cm-block-handle-plus';
         this.plusBtn.textContent = '+';
-        this.plusBtn.title = 'Insert below';
+        this.plusBtn.title = i18n.t(
+            'notes.blockMenu.insertBelow',
+            'Insert below'
+        );
         this.plusBtn.addEventListener('mousedown', (e) => e.preventDefault());
         this.plusBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -102,7 +106,10 @@ class BlockHandlePlugin {
         this.handleBtn.type = 'button';
         this.handleBtn.className = 'cm-block-handle-btn cm-block-handle-drag';
         this.handleBtn.textContent = '⋮⋮';
-        this.handleBtn.title = 'Drag to move, click for more actions';
+        this.handleBtn.title = i18n.t(
+            'notes.blockMenu.dragHint',
+            'Drag to move, click for more actions'
+        );
         this.handleBtn.addEventListener('mousedown', this.onHandleMouseDown);
         this.handleBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -248,32 +255,42 @@ class BlockHandlePlugin {
 
         const turnIntoGroup = document.createElement('div');
         turnIntoGroup.className = 'cm-block-handle-menu-label';
-        turnIntoGroup.textContent = 'Turn into';
+        turnIntoGroup.textContent = i18n.t(
+            'notes.blockMenu.turnInto',
+            'Turn into'
+        );
         menu.append(turnIntoGroup);
 
         for (const option of TURN_INTO_OPTIONS) {
             if (option.kind === block.kind) continue;
-            addItem(option.label, () => {
-                const spec = turnInto(this.view.state, block.from, option.kind);
-                if (spec) this.view.dispatch(spec);
-            });
+            addItem(
+                i18n.t(`notes.blockMenu.kind.${option.kind}`, option.label),
+                () => {
+                    const spec = turnInto(
+                        this.view.state,
+                        block.from,
+                        option.kind
+                    );
+                    if (spec) this.view.dispatch(spec);
+                }
+            );
         }
 
         addSeparator();
-        addItem('Duplicate', () => {
+        addItem(i18n.t('notes.blockMenu.duplicate', 'Duplicate'), () => {
             const spec = duplicateBlock(this.view.state, block.from);
             if (spec) this.view.dispatch(spec);
         });
-        addItem('Move up', () => {
+        addItem(i18n.t('notes.blockMenu.moveUp', 'Move up'), () => {
             const spec = moveBlock(this.view.state, block.from, -1);
             if (spec) this.view.dispatch(spec);
         });
-        addItem('Move down', () => {
+        addItem(i18n.t('notes.blockMenu.moveDown', 'Move down'), () => {
             const spec = moveBlock(this.view.state, block.from, 1);
             if (spec) this.view.dispatch(spec);
         });
         addSeparator();
-        addItem('Delete', () => {
+        addItem(i18n.t('notes.blockMenu.delete', 'Delete'), () => {
             const spec = deleteBlock(this.view.state, block.from);
             if (spec) this.view.dispatch(spec);
         });

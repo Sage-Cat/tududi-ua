@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
+import { getIntlLocale } from '../../utils/dateUtils';
 import { hashColor } from '../../constants/colorPalette';
 import {
     ExclamationTriangleIcon,
@@ -206,18 +208,23 @@ function patchReactionInTree(
     });
 }
 
-function formatTimeAgo(dateString: string) {
+function formatTimeAgo(dateString: string, t: TFunction) {
     const date = new Date(dateString);
     const diffMs = Date.now() - date.getTime();
     const diffMinutes = Math.floor(diffMs / (1000 * 60));
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-    if (diffMinutes < 1) return 'Just now';
-    if (diffMinutes < 60) return `${diffMinutes}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return date.toLocaleDateString();
+    if (diffMinutes < 1) return t('timeline.justNow', 'Just now');
+    if (diffMinutes < 60)
+        return t('timeline.minutesAgo', '{{minutes}}m ago', {
+            minutes: diffMinutes,
+        });
+    if (diffHours < 24)
+        return t('timeline.hoursAgo', '{{hours}}h ago', { hours: diffHours });
+    if (diffDays < 7)
+        return t('timeline.daysAgo', '{{days}}d ago', { days: diffDays });
+    return date.toLocaleDateString(getIntlLocale());
 }
 
 interface CommentRowProps {
@@ -268,7 +275,7 @@ const CommentRow: React.FC<CommentRowProps> = ({
                         </span>
                     )}
                     <span className="text-xs text-gray-400 dark:text-gray-500">
-                        {formatTimeAgo(comment.created_at)}
+                        {formatTimeAgo(comment.created_at, t)}
                     </span>
                 </div>
                 {isDeleted ? (

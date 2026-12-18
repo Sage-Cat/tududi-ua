@@ -27,7 +27,10 @@ const TemplateCloneModal: React.FC<TemplateCloneModalProps> = ({
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         onConfirm({
-            name: name.trim() || `${template.name} (Copy)`,
+            name: name.trim() ||
+                t('templates.copySuffix', '{{name}} (Copy)', {
+                    name: template.name,
+                }),
             startDate: startDate || null,
             area_uid: areaUid || null,
             resetStatus,

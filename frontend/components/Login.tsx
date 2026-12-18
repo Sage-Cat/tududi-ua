@@ -494,7 +494,10 @@ const Login: React.FC = () => {
                     <div className="hidden lg:flex items-center justify-center">
                         <img
                             src={getAssetPath('login-gfx.png')}
-                            alt="Login illustration"
+                            alt={t(
+                                'login.illustrationAlt',
+                                'Login illustration'
+                            )}
                             className="max-w-md w-full h-auto"
                         />
                     </div>

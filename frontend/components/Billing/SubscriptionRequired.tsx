@@ -16,6 +16,7 @@ import {
     planPrice,
     purchasablePlans,
 } from '../../utils/billingPlans';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 type Interval = 'month' | 'year';
 
@@ -44,7 +45,10 @@ const SubscriptionRequired: React.FC = () => {
             if (!c.intervals.year) setIntervalChoice('month');
             return s;
         } catch (err: any) {
-            setError(err.message || 'Could not load the plans');
+            setError(
+                err.message ||
+                    t('billing.plansLoadFailed', 'Could not load the plans')
+            );
             return null;
         }
     };
@@ -84,7 +88,13 @@ const SubscriptionRequired: React.FC = () => {
         try {
             await goToCheckout(interval, planKey, () => setBusy(false));
         } catch (err: any) {
-            setError(err.message || 'Could not start the checkout');
+            setError(
+                err.message ||
+                    t(
+                        'billing.startCheckoutFailed',
+                        'Could not start the checkout'
+                    )
+            );
             setBusy(false);
         }
     };
@@ -106,7 +116,7 @@ const SubscriptionRequired: React.FC = () => {
     const money = (amount?: number) =>
         amount === undefined
             ? ''
-            : new Intl.NumberFormat(undefined, {
+            : new Intl.NumberFormat(getIntlLocale(), {
                   style: 'currency',
                   currency: status?.pricing?.currency || 'USD',
                   maximumFractionDigits: 0,
@@ -122,7 +132,7 @@ const SubscriptionRequired: React.FC = () => {
     const onTrial = status?.reason === 'trial';
     const readOnly = !!status?.read_only;
     const formatDate = (value?: string | null) =>
-        value ? new Date(value).toLocaleDateString() : '';
+        value ? new Date(value).toLocaleDateString(getIntlLocale()) : '';
 
     // What the trial left out, when the visitor was sent here by trying it.
     const lockedFeature = new URLSearchParams(window.location.search).get(
@@ -389,7 +399,10 @@ const SubscriptionRequired: React.FC = () => {
                                         'Payments are handled by {{provider}}. Prices exclude applicable taxes. Cancel at any time.',
                                     provider:
                                         status?.provider?.display_name ||
-                                        'our payment provider',
+                                        t(
+                                            'billing.defaultProvider',
+                                            'our payment provider'
+                                        ),
                                 })}
                             </p>
                         </>

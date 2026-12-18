@@ -77,10 +77,22 @@ const AdminDashboardPage: React.FC = () => {
                 const res = await fetch(getApiPath('admin/overview'), {
                     credentials: 'include',
                 });
-                await handleAuthResponse(res, 'Failed to load the overview.');
+                await handleAuthResponse(
+                    res,
+                    t(
+                        'admin.dashboard.overviewFailedApi',
+                        'Failed to load the overview.'
+                    )
+                );
                 setData(await res.json());
             } catch (err: any) {
-                setError(err.message || 'Could not load the dashboard');
+                setError(
+                    err.message ||
+                        t(
+                            'admin.dashboard.loadFailed',
+                            'Could not load the dashboard'
+                        )
+                );
             }
         };
         load();

@@ -13,6 +13,7 @@ import {
     type OIDCProvider,
     type OIDCIdentity,
 } from '../../../utils/oidcService';
+import { getIntlLocale } from '../../../utils/dateUtils';
 
 interface ConnectedAccountsProps {
     hasPassword: boolean;
@@ -116,7 +117,7 @@ const ConnectedAccounts: React.FC<ConnectedAccountsProps> = ({
     };
 
     const formatDate = (dateString: string): string => {
-        return new Date(dateString).toLocaleDateString(undefined, {
+        return new Date(dateString).toLocaleDateString(getIntlLocale(), {
             year: 'numeric',
             month: 'short',
             day: 'numeric',

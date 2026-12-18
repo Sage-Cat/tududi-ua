@@ -1,5 +1,6 @@
 import React from 'react';
 import { TFunction } from 'i18next';
+import { tagLabel } from '../../utils/tagLabel';
 import {
     MagnifyingGlassIcon,
     PencilSquareIcon,
@@ -93,7 +94,7 @@ const TagHero: React.FC<TagHeroProps> = ({
                             className="line-clamp-2 text-xl font-semibold leading-tight text-gray-900 sm:text-2xl dark:text-gray-100"
                             data-testid="tag-name"
                         >
-                            {tag.name}
+                            {tagLabel(tag.name, t)}
                         </h1>
                     </div>
 

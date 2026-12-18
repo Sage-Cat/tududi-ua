@@ -9,6 +9,7 @@ import {
 } from '@heroicons/react/24/outline';
 import PushPinIcon from '../Shared/Icons/PushPinIcon';
 import { useTranslation } from 'react-i18next';
+import { tagLabel } from '../../utils/tagLabel';
 import { useStore } from '../../store/useStore';
 import { updateProject } from '../../utils/projectsService';
 import { updateNote } from '../../utils/notesService';
@@ -178,8 +179,8 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                             <button
                                 onClick={(e) => unpinProject(project, e)}
                                 className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus:outline-none"
-                                aria-label={`Unpin ${project.name}`}
-                                title={`Unpin ${project.name}`}
+                                aria-label={t('sidebar.unpinItem', 'Unpin {{name}}', { name: project.name })}
+                                title={t('sidebar.unpinItem', 'Unpin {{name}}', { name: project.name })}
                             >
                                 <XMarkIcon className="h-3.5 w-3.5" />
                             </button>
@@ -204,8 +205,8 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                             <button
                                 onClick={(e) => unpinNote(note, e)}
                                 className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus:outline-none"
-                                aria-label={`Unpin ${note.title}`}
-                                title={`Unpin ${note.title}`}
+                                aria-label={t('sidebar.unpinItem', 'Unpin {{name}}', { name: note.title })}
+                                title={t('sidebar.unpinItem', 'Unpin {{name}}', { name: note.title })}
                             >
                                 <XMarkIcon className="h-3.5 w-3.5" />
                             </button>
@@ -219,19 +220,19 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                             onClick={() =>
                                 handleNavClick(
                                     getTagPath(tag),
-                                    tag.name,
+                                    tagLabel(tag.name, t),
                                     <TagIcon className="h-4 w-4 mr-2" />
                                 )
                             }
                         >
                             <span className="truncate min-w-0">
-                                {tag.name}
+                                {tagLabel(tag.name, t)}
                             </span>
                             <button
                                 onClick={(e) => unpinTag(tag, e)}
                                 className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus:outline-none"
-                                aria-label={`Unpin ${tag.name}`}
-                                title={`Unpin ${tag.name}`}
+                                aria-label={t('sidebar.unpinItem', 'Unpin {{name}}', { name: tagLabel(tag.name, t) })}
+                                title={t('sidebar.unpinItem', 'Unpin {{name}}', { name: tagLabel(tag.name, t) })}
                             >
                                 <XMarkIcon className="h-3.5 w-3.5" />
                             </button>

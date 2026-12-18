@@ -5,6 +5,7 @@ import {
     EyeIcon,
 } from '@heroicons/react/24/outline';
 import { useTranslation } from 'react-i18next';
+import { getIntlLocale } from '../../utils/dateUtils';
 import { FileAttachment } from '../../entities/Attachment';
 import FileIcon from './Icons/FileIcon';
 
@@ -122,7 +123,9 @@ const AttachmentCard: React.FC<AttachmentCardProps> = ({
 
                 {/* Date */}
                 <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
-                    {new Date(attachment.created_at).toLocaleDateString()}
+                    {new Date(attachment.created_at).toLocaleDateString(
+                        getIntlLocale()
+                    )}
                 </p>
             </div>
         </div>

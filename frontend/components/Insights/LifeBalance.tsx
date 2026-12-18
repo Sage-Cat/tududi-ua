@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { Project } from '../../entities/Project';
 import { Area } from '../../entities/Area';
 import { fetchAreas } from '../../utils/areasService';
@@ -20,13 +22,16 @@ interface Props {
 
 const FALLBACK_COLOR = '#6b7280';
 
-function formatList(names: string[]): string {
+function formatList(names: string[], t: TFunction): string {
     if (names.length === 0) return '';
     if (names.length === 1) return names[0];
-    return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+    return t('insights.lifeBalance.listAnd', '{{names}} and {{last}}', {
+        names: names.slice(0, -1).join(', '),
+        last: names[names.length - 1],
+    });
 }
 
-function generateConclusion(areas: AreaStats[]): string {
+function generateConclusion(areas: AreaStats[], t: TFunction): string {
     if (areas.length === 0) return '';
     const totalAll = areas.reduce((s, a) => s + a.total, 0);
     if (totalAll === 0) return '';
@@ -52,19 +57,50 @@ function generateConclusion(areas: AreaStats[]): string {
 
     let text = '';
     if (heavyAreas.length >= 2) {
-        text += `${formatList(heavyAreas.map((a) => a.name))} hold ${heavyPct}% of your work.`;
+        text += t(
+            'insights.lifeBalance.heavyMany',
+            '{{areas}} hold {{pct}}% of your work.',
+            {
+                areas: formatList(
+                    heavyAreas.map((a) => a.name),
+                    t
+                ),
+                pct: heavyPct,
+            }
+        );
     } else if (heavyAreas.length === 1) {
-        text += `${heavyAreas[0].name} holds ${heavyPct}% of your work.`;
+        text += t(
+            'insights.lifeBalance.heavyOne',
+            '{{area}} holds {{pct}}% of your work.',
+            { area: heavyAreas[0].name, pct: heavyPct }
+        );
     }
 
     if (lightAreas.length > 0 && lightPct > 0) {
-        text += ` ${formatList(lightAreas.map((a) => a.name))} ${lightAreas.length === 1 ? 'has' : 'together have'} only ${lightPct}%.`;
+        const lightNames = formatList(
+            lightAreas.map((a) => a.name),
+            t
+        );
+        text +=
+            ' ' +
+            (lightAreas.length === 1
+                ? t(
+                      'insights.lifeBalance.lightOne',
+                      '{{areas}} has only {{pct}}%.',
+                      { areas: lightNames, pct: lightPct }
+                  )
+                : t(
+                      'insights.lifeBalance.lightMany',
+                      '{{areas}} together have only {{pct}}%.',
+                      { areas: lightNames, pct: lightPct }
+                  ));
     }
 
     return text;
 }
 
 const LifeBalance: React.FC<Props> = ({ projects }) => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [areaMetaMap, setAreaMetaMap] = useState<Map<string, { color: string; uid: string }>>(new Map());
 
@@ -87,7 +123,7 @@ const LifeBalance: React.FC<Props> = ({ projects }) => {
 
         projects.forEach((p) => {
             const areaObj = (p as any).Area ?? p.area;
-            const name = areaObj?.name ?? 'No Area';
+            const name = areaObj?.name ?? t('insights.noArea', 'No Area');
             const meta = areaMetaMap.get(name);
             const color: string = meta?.color ?? areaObj?.color ?? FALLBACK_COLOR;
             const areaUid: string | null = meta?.uid ?? areaObj?.uid ?? null;
@@ -118,9 +154,9 @@ const LifeBalance: React.FC<Props> = ({ projects }) => {
                 share: totalAll > 0 ? (total / totalAll) * 100 : 0,
             }))
             .sort((a, b) => b.total - a.total);
-    }, [projects, areaMetaMap]);
+    }, [projects, areaMetaMap, t]);
 
-    const conclusion = useMemo(() => generateConclusion(areas), [areas]);
+    const conclusion = useMemo(() => generateConclusion(areas, t), [areas, t]);
 
     if (areas.length === 0) return null;
 
@@ -128,7 +164,7 @@ const LifeBalance: React.FC<Props> = ({ projects }) => {
         <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-xl p-4 shadow-sm h-full">
             <div>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">
-                    Area Balance
+                    {t('reports.areaBalance', 'Area Balance')}
                 </h3>
                 <div className="space-y-2">
                     {areas.map((area) => (

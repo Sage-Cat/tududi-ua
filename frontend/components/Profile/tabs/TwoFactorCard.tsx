@@ -16,6 +16,7 @@ import {
     revokeApiKey,
 } from '../../../utils/apiKeysService';
 import { useReverify } from '../../Auth/useReverify';
+import { getIntlLocale } from '../../../utils/dateUtils';
 
 type Step = 'idle' | 'setup' | 'codes' | 'disable';
 
@@ -317,7 +318,9 @@ const TwoFactorCard: React.FC = () => {
                                                               'last used {{date}}',
                                                           date: new Date(
                                                               key.last_used_at
-                                                          ).toLocaleDateString(),
+                                                          ).toLocaleDateString(
+                                                              getIntlLocale()
+                                                          ),
                                                       })
                                                     : t(
                                                           'mfa.keyNeverUsed',

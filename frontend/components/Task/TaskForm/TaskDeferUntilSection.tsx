@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import DateTimePicker from '../../Shared/DateTimePicker';
 
 interface TaskDeferUntilSectionProps {
@@ -10,8 +11,15 @@ interface TaskDeferUntilSectionProps {
 const TaskDeferUntilSection: React.FC<TaskDeferUntilSectionProps> = ({
     value,
     onChange,
-    placeholder = 'Select defer until date and time',
+    placeholder: placeholderProp,
 }) => {
+    const { t } = useTranslation();
+    const placeholder =
+        placeholderProp ??
+        t(
+            'forms.task.deferUntilPlaceholder',
+            'Select defer until date and time'
+        );
     return (
         <div className="overflow-visible">
             <DateTimePicker

@@ -15,6 +15,7 @@ import {
 } from '../../../utils/webhooksService';
 import { useTrialLock } from '../../../hooks/useTrialStatus';
 import TrialLockNotice from '../../Billing/TrialLockNotice';
+import { getIntlLocale } from '../../../utils/dateUtils';
 
 const inputClass =
     'w-full rounded-md bg-white dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500';
@@ -319,7 +320,9 @@ const DeliveryList: React.FC<{ uid: string }> = ({ uid }) => {
                     <span className="truncate">
                         {eventLabel(t, row.event)}
                         <span className="ml-2 text-gray-400">
-                            {new Date(row.created_at).toLocaleString()}
+                            {new Date(row.created_at).toLocaleString(
+                                getIntlLocale()
+                            )}
                         </span>
                     </span>
                     <span
@@ -484,7 +487,9 @@ const WebhooksCard: React.FC = () => {
                 'notifications.webhooks.lastDelivered',
                 'Last delivered {{when}}.',
                 {
-                    when: new Date(webhook.last_delivery_at).toLocaleString(),
+                    when: new Date(webhook.last_delivery_at).toLocaleString(
+                        getIntlLocale()
+                    ),
                 }
             );
         }

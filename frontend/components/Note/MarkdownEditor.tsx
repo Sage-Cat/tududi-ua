@@ -223,7 +223,7 @@ function detectClosedWikilink(update: ViewUpdate): string | null {
 const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     value,
     onChange,
-    placeholder = 'Write your note here... (Markdown supported)',
+    placeholder: placeholderProp,
     noteColor,
     autoFocus = false,
     className = '',
@@ -232,6 +232,12 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     noteUid,
 }) => {
     const { t } = useTranslation();
+    const placeholder =
+        placeholderProp ??
+        t(
+            'notes.editorPlaceholder',
+            'Write your note here... (Markdown supported)'
+        );
     const { showErrorToast } = useToast();
     const containerRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);

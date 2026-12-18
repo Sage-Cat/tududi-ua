@@ -13,6 +13,7 @@ import AdminUserFilter, {
     useUserFilterGroups,
 } from './AdminUserFilter';
 import AdminUserEmails from './AdminUserEmails';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 export interface AdminUserStatus {
     id: number;
@@ -89,12 +90,18 @@ const AdminUserStatusTable: React.FC = () => {
             const res = await fetch(getApiPath('admin/overview/users'), {
                 credentials: 'include',
             });
-            await handleAuthResponse(res, 'Failed to load users.');
+            await handleAuthResponse(
+                res,
+                t('admin.userStatus.loadFailedApi', 'Failed to load users.')
+            );
             const data = await res.json();
             setUsers(data.users);
             setHosted(!!data.hosted);
         } catch (err: any) {
-            setError(err.message || 'Could not load users');
+            setError(
+                err.message ||
+                    t('admin.userStatus.loadFailed', 'Could not load users')
+            );
         }
     };
 
@@ -179,7 +186,7 @@ const AdminUserStatusTable: React.FC = () => {
     }
 
     const formatDate = (value: string) =>
-        new Date(value).toLocaleDateString(undefined, {
+        new Date(value).toLocaleDateString(getIntlLocale(), {
             year: 'numeric',
             month: 'short',
             day: 'numeric',

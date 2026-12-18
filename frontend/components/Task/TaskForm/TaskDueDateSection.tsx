@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import DateTimePicker from '../../Shared/DateTimePicker';
 import { fromDueParts, toDueParts } from '../../../utils/dueDateTime';
 
@@ -15,8 +16,12 @@ const TaskDueDateSection: React.FC<TaskDueDateSectionProps> = ({
     onChange,
     time = '',
     onTimeChange,
-    placeholder = 'Select due date',
+    placeholder: placeholderProp,
 }) => {
+    const { t } = useTranslation();
+    const placeholder =
+        placeholderProp ??
+        t('forms.task.dueDatePlaceholder', 'Select due date');
     return (
         <div className="overflow-visible">
             <DateTimePicker

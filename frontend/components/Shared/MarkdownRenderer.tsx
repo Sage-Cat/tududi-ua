@@ -36,6 +36,7 @@ const CodeBlock: React.FC<React.HTMLAttributes<HTMLPreElement>> = ({
     children,
     ...props
 }) => {
+    const { t } = useTranslation();
     const preRef = useRef<HTMLPreElement>(null);
     const [copied, setCopied] = useState(false);
 
@@ -60,9 +61,11 @@ const CodeBlock: React.FC<React.HTMLAttributes<HTMLPreElement>> = ({
                 type="button"
                 onClick={handleCopy}
                 className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 dark:bg-gray-600 text-white text-xs px-2 py-1 rounded"
-                aria-label="Copy code"
+                aria-label={t('shared.copyCode', 'Copy code')}
             >
-                {copied ? 'Copied!' : 'Copy'}
+                {copied
+                    ? t('shared.copiedBang', 'Copied!')
+                    : t('common.copy', 'Copy')}
             </button>
         </div>
     );
@@ -74,17 +77,20 @@ const CodeBlock: React.FC<React.HTMLAttributes<HTMLPreElement>> = ({
 const NoteBadge: React.FC<{ title: string; locked?: boolean }> = ({
     title,
     locked = false,
-}) => (
-    <span className="inline-flex items-baseline align-baseline rounded overflow-hidden mx-0.5 leading-snug">
-        <span className="self-stretch flex items-center px-1.5 text-[0.72em] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 bg-gray-200/80 dark:bg-gray-700/80">
-            NOTE:
+}) => {
+    const { t } = useTranslation();
+    return (
+        <span className="inline-flex items-baseline align-baseline rounded overflow-hidden mx-0.5 leading-snug">
+            <span className="self-stretch flex items-center px-1.5 text-[0.72em] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 bg-gray-200/80 dark:bg-gray-700/80">
+                {t('shared.noteBadge', 'NOTE:')}
+            </span>
+            <span className="inline-flex items-baseline gap-1 px-1.5 py-px text-[0.9em] text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-gray-800">
+                {locked && <LockClosedIcon className="h-3 w-3 self-center" />}
+                {title}
+            </span>
         </span>
-        <span className="inline-flex items-baseline gap-1 px-1.5 py-px text-[0.9em] text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-gray-800">
-            {locked && <LockClosedIcon className="h-3 w-3 self-center" />}
-            {title}
-        </span>
-    </span>
-);
+    );
+};
 
 // On a public page, a link to a note the owner has not made public: the
 // reader can click it to learn why it does not open. The message is portaled
@@ -167,6 +173,7 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     publicNoteLinks,
     publicNoteHref = publicLinkPage,
 }) => {
+    const { t } = useTranslation();
     const storeNotes = useStore((state) => state.notesStore.notes);
 
     const noteTitleToSlug = useMemo(() => {
@@ -440,7 +447,10 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                             ) : (
                                 <span
                                     className="cursor-default"
-                                    title="Note not found"
+                                    title={t(
+                                        'shared.noteNotFound',
+                                        'Note not found'
+                                    )}
                                 >
                                     {badge}
                                 </span>
@@ -504,7 +514,10 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                         }
                         return summaryMode ? (
                             <span className="text-gray-500 italic">
-                                [Diagram hidden in preview]
+                                {t(
+                                    'shared.diagramHidden',
+                                    '[Diagram hidden in preview]'
+                                )}
                             </span>
                         ) : (
                             <MermaidDiagram code={mermaidSource} />
@@ -571,7 +584,10 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                     table: ({ ...props }) =>
                         summaryMode ? (
                             <span className="text-gray-500 italic">
-                                [Table content hidden in preview]
+                                {t(
+                                    'shared.tableHidden',
+                                    '[Table content hidden in preview]'
+                                )}
                             </span>
                         ) : (
                             <div className="markdown-table-wrapper">

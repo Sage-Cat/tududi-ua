@@ -19,6 +19,7 @@ import { COLORS } from '../Shared/ColorPicker';
 import NoteBackgroundPicker from './NoteBackgroundPicker';
 import MarkdownEditor from './MarkdownEditor';
 import { FORM } from '../../constants/formClasses';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 export const shouldUseLightText = (hexColor: string | undefined): boolean => {
     if (!hexColor) return false;
@@ -34,8 +35,11 @@ export const shouldUseLightText = (hexColor: string | undefined): boolean => {
 export const formatEditedAt = (updatedAt: string, now = new Date()): string => {
     const date = new Date(updatedAt);
     return date.toDateString() === now.toDateString()
-        ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        : date.toLocaleDateString();
+        ? date.toLocaleTimeString(getIntlLocale(), {
+              hour: '2-digit',
+              minute: '2-digit',
+          })
+        : date.toLocaleDateString(getIntlLocale());
 };
 
 interface NoteEditorViewProps {
@@ -159,7 +163,7 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
                                 <span>
                                     {note.updated_at
                                         ? formatEditedAt(note.updated_at)
-                                        : 'New'}
+                                        : t('notes.newBadge', 'New')}
                                 </span>
                             </div>
                             <button
@@ -168,8 +172,11 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
                                 className="flex items-center hover:underline text-left"
                                 title={
                                     note.project
-                                        ? 'Change project'
-                                        : 'Add project'
+                                        ? t(
+                                              'notes.changeProject',
+                                              'Change project'
+                                          )
+                                        : t('notes.addProject', 'Add project')
                                 }
                             >
                                 {projectColor ? (
@@ -185,7 +192,7 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
                                 )}
                                 {note.project
                                     ? note.project.name
-                                    : 'Add project'}
+                                    : t('notes.addProject', 'Add project')}
                             </button>
                             <button
                                 type="button"
@@ -193,8 +200,8 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
                                 className="flex items-center hover:underline text-left"
                                 title={
                                     note.tags && note.tags.length > 0
-                                        ? 'Change tags'
-                                        : 'Add tags'
+                                        ? t('notes.changeTags', 'Change tags')
+                                        : t('notes.addTags', 'Add tags')
                                 }
                             >
                                 <TagIconOutline className="h-3 w-3 mr-1" />
@@ -206,7 +213,7 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
                                                   {tag.name}
                                               </React.Fragment>
                                           ))
-                                        : 'Add tags'}
+                                        : t('notes.addTags', 'Add tags')}
                                 </span>
                             </button>
                         </div>
@@ -214,17 +221,21 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
                             <div className="flex items-center">
                                 {saveStatus === 'saving' && (
                                     <span className="text-blue-500 dark:text-blue-400 italic">
-                                        Saving...
+                                        {t('common.saving', 'Saving...')}
                                     </span>
                                 )}
                                 {saveStatus === 'saved' && (
                                     <span className="text-green-600 dark:text-green-400">
-                                        ✓ Saved
+                                        ✓ {t('notes.saved', 'Saved')}
                                     </span>
                                 )}
                                 {saveStatus === 'unsaved' && (
                                     <span className="text-amber-600 dark:text-amber-400">
-                                        • Unsaved changes
+                                        •{' '}
+                                        {t(
+                                            'notes.unsavedChanges',
+                                            'Unsaved changes'
+                                        )}
                                     </span>
                                 )}
                             </div>
@@ -299,7 +310,10 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
                             <div className="absolute right-0 mt-1 w-56 bg-white dark:bg-gray-800 rounded-md shadow-lg border border-gray-200 dark:border-gray-700 z-50">
                                 <div className="px-3 py-3 border-b border-gray-200 dark:border-gray-700">
                                     <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2">
-                                        Background Color
+                                        {t(
+                                            'notes.backgroundColor',
+                                            'Background Color'
+                                        )}
                                     </div>
                                     <div className="grid grid-cols-5 gap-2">
                                         {COLORS.map((colorOption) => (
@@ -322,7 +336,11 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
                                                         '#ffffff',
                                                 }}
                                                 title={colorOption.name}
-                                                aria-label={`Set background to ${colorOption.name}`}
+                                                aria-label={t(
+                                                    'notes.setBackgroundTo',
+                                                    'Set background to {{color}}',
+                                                    { color: colorOption.name }
+                                                )}
                                             >
                                                 {!colorOption.value && (
                                                     <XMarkIcon className="h-5 w-5 text-gray-400" />
@@ -397,7 +415,7 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
             {showProjectPicker && (
                 <div className="mb-3 mx-4 p-3 bg-gray-50 dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700 flex-shrink-0">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Select Project
+                        {t('notes.selectProject', 'Select Project')}
                     </label>
                     <select
                         value={note.project_uid || ''}
@@ -414,7 +432,9 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
                         }}
                         className={`${FORM.select} w-full`}
                     >
-                        <option value="">No Project</option>
+                        <option value="">
+                            {t('notes.overview.noProject', 'No project')}
+                        </option>
                         {projects.map((project) => (
                             <option key={project.uid} value={project.uid}>
                                 {project.name}
@@ -427,7 +447,7 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
             {showTagsInput && (
                 <div className="mb-3 mx-4 p-3 bg-gray-50 dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700 flex-shrink-0">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Tags
+                        {t('forms.tags', 'Tags')}
                     </label>
                     <TagInput
                         initialTags={(note.tags || note.Tags || []).map(

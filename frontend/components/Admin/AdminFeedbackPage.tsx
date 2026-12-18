@@ -20,6 +20,7 @@ import {
     FeedbackStatus,
 } from '../../utils/feedbackService';
 import { avatarTint } from '../../utils/avatarTint';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 const PAGE_SIZE = 50;
 
@@ -72,7 +73,9 @@ const timeAgo = (iso: string) => {
         ['hour', 3600],
         ['minute', 60],
     ];
-    const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+    const rtf = new Intl.RelativeTimeFormat(getIntlLocale(), {
+        numeric: 'auto',
+    });
     for (const [unit, size] of units) {
         if (Math.abs(seconds) >= size) {
             return rtf.format(Math.round(seconds / size), unit);
@@ -118,7 +121,10 @@ const AdminFeedbackPage: React.FC = () => {
             setTotal(data.total);
             setOpenCount(data.open);
         } catch (err: any) {
-            showErrorToast(err.message || 'Failed to load feedback');
+            showErrorToast(
+                err.message ||
+                    t('admin.feedback.loadFailed', 'Failed to load feedback')
+            );
         } finally {
             setLoading(false);
         }
@@ -306,7 +312,7 @@ const AdminFeedbackPage: React.FC = () => {
                                         dateTime={entry.created_at}
                                         title={new Date(
                                             entry.created_at
-                                        ).toLocaleString()}
+                                        ).toLocaleString(getIntlLocale())}
                                     >
                                         {timeAgo(entry.created_at)}
                                     </time>
@@ -362,7 +368,9 @@ const AdminFeedbackPage: React.FC = () => {
                                             <span className="text-gray-400 dark:text-gray-500 ml-1">
                                                 {new Date(
                                                     entry.created_at
-                                                ).toLocaleString()}
+                                                ).toLocaleString(
+                                                    getIntlLocale()
+                                                )}
                                             </span>
                                         </div>
                                         <div className="mt-4 flex items-center gap-1">

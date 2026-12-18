@@ -18,6 +18,7 @@ import {
     todayDay,
     weekdayOf,
 } from './timelineLayout';
+import { getIntlLocale, getCurrentLocale } from '../../../utils/dateUtils';
 
 type Zoom = 'days' | 'weeks' | 'months';
 
@@ -158,7 +159,13 @@ const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
         if (day === first || date.getDate() === 1) {
             months.push({
                 x: x(day),
-                label: format(date, day === first ? 'MMM yyyy' : 'MMM'),
+                label:
+                    day === first
+                        ? date.toLocaleDateString(getIntlLocale(), {
+                              month: 'short',
+                              year: 'numeric',
+                          })
+                        : format(date, 'MMM', { locale: getCurrentLocale() }),
             });
         }
         const weekday = weekdayOf(day);
@@ -172,7 +179,10 @@ const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
         } else if (zoom === 'weeks' && weekday === 1) {
             ticks.push({
                 x: x(day),
-                label: format(date, 'd MMM'),
+                label: date.toLocaleDateString(getIntlLocale(), {
+                    day: 'numeric',
+                    month: 'short',
+                }),
                 strong: false,
             });
         }
@@ -269,7 +279,7 @@ const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
     const formatDay = (day: number | null, time?: string | null) =>
         day === null
             ? ''
-            : `${format(dateOf(day), 'MMM d')}${time ? ` ${time}` : ''}`;
+            : `${dateOf(day).toLocaleDateString(getIntlLocale(), { month: 'short', day: 'numeric' })}${time ? ` ${time}` : ''}`;
 
     const describe = (item: TimelineItem) => {
         const task = item.task;

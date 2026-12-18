@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 export type CalloutType = 'NOTE' | 'WARNING' | 'TIP' | 'IMPORTANT' | 'DANGER';
 
@@ -55,6 +56,7 @@ interface CalloutBlockProps {
 }
 
 const CalloutBlock: React.FC<CalloutBlockProps> = ({ type, title, children }) => {
+    const { t } = useTranslation();
     const config = CALLOUT_CONFIG[type] ?? CALLOUT_CONFIG.NOTE;
 
     return (
@@ -63,7 +65,13 @@ const CalloutBlock: React.FC<CalloutBlockProps> = ({ type, title, children }) =>
         >
             <div className={`flex items-center gap-1.5 font-semibold text-sm mb-1 ${config.headerClass}`}>
                 <span role="img" aria-hidden="true">{config.icon}</span>
-                <span>{title || config.defaultLabel}</span>
+                <span>
+                    {title ||
+                        t(
+                            `shared.callout.${type.toLowerCase()}`,
+                            config.defaultLabel
+                        )}
+                </span>
             </div>
             {children && (
                 <div className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed [&>p:last-child]:mb-0">

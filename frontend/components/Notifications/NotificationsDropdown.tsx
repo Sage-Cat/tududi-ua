@@ -19,6 +19,7 @@ import {
 } from '../../utils/sharesService';
 import { useStore } from '../../store/useStore';
 import { openTaskPanel } from '../../store/taskPanelStore';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 // Direct share invitations carry a numeric id; ones that came through a group
 // carry a string such as "g12".
@@ -284,7 +285,7 @@ const NotificationsDropdown: React.FC<NotificationsDropdownProps> = ({
             return t('notifications.daysAgo', '{{count}}d ago', {
                 count: days,
             });
-        return date.toLocaleDateString();
+        return date.toLocaleDateString(getIntlLocale());
     };
 
     const handleNotificationClick = (notification: Notification) => {

@@ -8,6 +8,7 @@ import {
     listOAuthConnections,
     revokeOAuthConnection,
 } from '../../../utils/oauthService';
+import { getIntlLocale } from '../../../utils/dateUtils';
 
 interface McpTabProps {
     isActive: boolean;
@@ -64,7 +65,7 @@ const McpTab: React.FC<McpTabProps> = ({ isActive }) => {
             );
         } catch (error) {
             console.error('Error copying to clipboard:', error);
-            showErrorToast('Failed to copy to clipboard');
+            showErrorToast(t('profile.mcp.copyFailed', 'Failed to copy to clipboard'));
         }
     };
 
@@ -90,7 +91,7 @@ const McpTab: React.FC<McpTabProps> = ({ isActive }) => {
     };
 
     const formatDate = (value: string | null) =>
-        value ? new Date(value).toLocaleDateString() : null;
+        value ? new Date(value).toLocaleDateString(getIntlLocale()) : null;
 
     const loadMcpConfig = async () => {
         setLoading(true);
@@ -105,7 +106,7 @@ const McpTab: React.FC<McpTabProps> = ({ isActive }) => {
             setConfig(JSON.stringify(data, null, 2));
         } catch (error) {
             console.error('Error loading MCP config:', error);
-            showErrorToast('Failed to load MCP configuration');
+            showErrorToast(t('profile.mcp.loadConfigFailed', 'Failed to load MCP configuration'));
         } finally {
             setLoading(false);
         }
@@ -129,10 +130,10 @@ const McpTab: React.FC<McpTabProps> = ({ isActive }) => {
     const copyConfig = async () => {
         try {
             await navigator.clipboard.writeText(config);
-            showSuccessToast('Configuration copied to clipboard');
+            showSuccessToast(t('profile.mcp.configCopied', 'Configuration copied to clipboard'));
         } catch (error) {
             console.error('Error copying to clipboard:', error);
-            showErrorToast('Failed to copy to clipboard');
+            showErrorToast(t('profile.mcp.copyFailed', 'Failed to copy to clipboard'));
         }
     };
 

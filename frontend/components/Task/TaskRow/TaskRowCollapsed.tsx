@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { tagLabel } from '../../../utils/tagLabel';
 import {
     CalendarIcon,
     CalendarDaysIcon,
@@ -25,6 +26,7 @@ import { Project } from '../../../entities/Project';
 import { isTaskCompleted } from '../../../constants/taskStatus';
 import { resolveTaskArea } from '../../../utils/taskArea';
 import {
+    getIntlLocale,
     parseDateString,
     getTodayDateString,
     getTomorrowDateString,
@@ -189,7 +191,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
             return t('dateIndicators.yesterday', 'YESTERDAY');
         const date = parseDateString(d);
         return date
-            ? date.toLocaleDateString(undefined, {
+            ? date.toLocaleDateString(getIntlLocale(), {
                   year: 'numeric',
                   month: 'short',
                   day: 'numeric',
@@ -200,12 +202,12 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
     const formatDefer = (v: string): string | null => {
         const date = new Date(v);
         if (Number.isNaN(date.getTime())) return null;
-        const datePart = date.toLocaleDateString(undefined, {
+        const datePart = date.toLocaleDateString(getIntlLocale(), {
             weekday: 'short',
             month: 'short',
             day: 'numeric',
         });
-        const timePart = date.toLocaleTimeString(undefined, {
+        const timePart = date.toLocaleTimeString(getIntlLocale(), {
             hour: 'numeric',
             minute: '2-digit',
         });
@@ -492,7 +494,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                                                     : undefined
                                             }
                                         />
-                                        {tag.name}
+                                        {tagLabel(tag.name, t)}
                                     </Link>
                                 ))}
                             </span>

@@ -28,12 +28,14 @@ interface DatePickerProps {
 const DatePicker: React.FC<DatePickerProps> = ({
     value,
     onChange,
-    placeholder = 'Select date',
+    placeholder: placeholderProp,
     disabled = false,
     className = '',
     renderTrigger,
 }) => {
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const placeholder =
+        placeholderProp ?? t('shared.selectDate', 'Select date');
     const displayLocale = useMemo(
         () => resolveUserLocale(i18n?.language),
         [i18n?.language]
@@ -50,23 +52,19 @@ const DatePicker: React.FC<DatePickerProps> = ({
     const dropdownRef = useRef<HTMLDivElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
 
-    const months = [
-        'January',
-        'February',
-        'March',
-        'April',
-        'May',
-        'June',
-        'July',
-        'August',
-        'September',
-        'October',
-        'November',
-        'December',
-    ];
+    const months = Array.from({ length: 12 }, (_, i) =>
+        new Date(2000, i, 1).toLocaleDateString(displayLocale, {
+            month: 'long',
+        })
+    );
 
     // Generate days array based on first day of week setting
-    const getAllDays = () => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const getAllDays = () =>
+        Array.from({ length: 7 }, (_, i) =>
+            new Date(2023, 0, 1 + i).toLocaleDateString(displayLocale, {
+                weekday: 'short',
+            })
+        );
     const getDaysOfWeek = () => {
         const allDays = getAllDays();
         return [
@@ -406,7 +404,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
                                 onClick={() => handleDateSelect(new Date())}
                                 className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
                             >
-                                Today
+                                {t('calendar.today', 'Today')}
                             </button>
                             {value && (
                                 <button
@@ -414,7 +412,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
                                     onClick={handleClear}
                                     className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
                                 >
-                                    Clear
+                                    {t('common.clear', 'Clear')}
                                 </button>
                             )}
                         </div>

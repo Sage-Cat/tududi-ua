@@ -45,7 +45,7 @@ const PeopleList: React.FC = () => {
             const all = await fetchPeople({ archived: false } as any);
             setPeople(all);
         } catch {
-            showErrorToast('Failed to load people');
+            showErrorToast(t('people.loadError', 'Failed to load people'));
         } finally {
             setIsLoading(false);
         }
@@ -63,7 +63,7 @@ const PeopleList: React.FC = () => {
                     p.uid === editingPerson.uid ? result.person : p
                 )
             );
-            showSuccessToast('Person updated');
+            showSuccessToast(t('people.updated', 'Person updated'));
         } else {
             const result = await createPerson(data as any);
             setPeople((prev) =>
@@ -71,7 +71,7 @@ const PeopleList: React.FC = () => {
                     a.name.localeCompare(b.name)
                 )
             );
-            showSuccessToast('Person created');
+            showSuccessToast(t('people.created', 'Person created'));
         }
     };
 

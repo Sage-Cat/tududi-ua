@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { tagLabel } from '../utils/tagLabel';
 import { Task } from '../entities/Task';
 import { Project } from '../entities/Project';
 import { updateTask } from '../utils/tasksService';
@@ -717,7 +718,7 @@ const TaskEventModal: React.FC<TaskEventModalProps> = ({ isOpen, task, onClose, 
                                 <span className="flex flex-wrap gap-1">
                                     {task.tags.map((tag: any) => (
                                         <span key={tag.id || tag.name} className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-1.5 py-0.5 rounded">
-                                            {tag.name}
+                                            {tagLabel(tag.name, t)}
                                         </span>
                                     ))}
                                 </span>

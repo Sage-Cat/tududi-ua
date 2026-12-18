@@ -121,7 +121,7 @@ const NoteFocusMode: React.FC<NoteFocusModeProps> = ({
                                             : undefined
                                     }
                                 >
-                                    Saving...
+                                    {t('common.saving', 'Saving...')}
                                 </span>
                             )}
                             {saveStatus === 'saved' && (
@@ -133,7 +133,7 @@ const NoteFocusMode: React.FC<NoteFocusModeProps> = ({
                                             : undefined
                                     }
                                 >
-                                    Saved
+                                    {t('notes.saved', 'Saved')}
                                 </span>
                             )}
                             {saveStatus === 'unsaved' && (
@@ -145,7 +145,7 @@ const NoteFocusMode: React.FC<NoteFocusModeProps> = ({
                                             : undefined
                                     }
                                 >
-                                    Unsaved
+                                    {t('notes.unsaved', 'Unsaved')}
                                 </span>
                             )}
                         </>
@@ -216,7 +216,8 @@ const NoteFocusMode: React.FC<NoteFocusModeProps> = ({
                                 }}
                                 title={t('notes.clickToEdit')}
                             >
-                                {note.title || 'Untitled Note'}
+                                {note.title ||
+                                    t('notes.untitled', 'Untitled Note')}
                             </h1>
                             <div
                                 onClick={onEditNote}

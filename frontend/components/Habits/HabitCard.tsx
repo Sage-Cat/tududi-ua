@@ -25,6 +25,7 @@ import {
 import HabitCheckIn from './HabitCheckIn';
 import { ACCENT, SURFACE } from '../../constants/colorPalette';
 import HabitProgressBar from './HabitProgressBar';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 interface HabitCardProps {
     habit: Task;
@@ -196,10 +197,13 @@ const HabitCard: React.FC<HabitCardProps> = ({ habit, onCheckIn, onOpen }) => {
                         return (
                             <div
                                 key={key}
-                                title={date.toLocaleDateString(undefined, {
-                                    month: 'short',
-                                    day: 'numeric',
-                                })}
+                                title={date.toLocaleDateString(
+                                    getIntlLocale(),
+                                    {
+                                        month: 'short',
+                                        day: 'numeric',
+                                    }
+                                )}
                                 className={`aspect-square rounded-[2px] transition-colors ${dotClass(date)} ${
                                     key === todayKey
                                         ? 'outline outline-1 outline-offset-1 outline-gray-300 dark:outline-gray-500'

@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Task } from '../../entities/Task';
 import { getApiPath } from '../../config/paths';
 import { getDefaultHeaders } from '../../utils/authUtils';
@@ -19,6 +20,7 @@ function smoothPath(pts: { x: number; y: number }[]): string {
 }
 
 const BurndownChart: React.FC = () => {
+    const { t } = useTranslation();
     const [allTasks, setAllTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -119,11 +121,11 @@ const BurndownChart: React.FC = () => {
     const todayCount = dataPoints[dataPoints.length - 1]?.count ?? 0;
 
     const X_LABELS: { i: number; label: string }[] = [
-        { i: 0, label: '4w ago' },
-        { i: 7, label: '3w ago' },
-        { i: 14, label: '2w ago' },
-        { i: 21, label: 'Last week' },
-        { i: DAYS - 1, label: 'Today' },
+        { i: 0, label: t('insights.burndown.weeks4Ago', '4w ago') },
+        { i: 7, label: t('insights.burndown.weeks3Ago', '3w ago') },
+        { i: 14, label: t('insights.burndown.weeks2Ago', '2w ago') },
+        { i: 21, label: t('insights.burndown.lastWeek', 'Last week') },
+        { i: DAYS - 1, label: t('calendar.today', 'Today') },
     ];
 
     const Y_TICKS = useMemo(() => {
@@ -137,25 +139,28 @@ const BurndownChart: React.FC = () => {
     return (
         <div className="bg-white dark:bg-gray-900 rounded-lg shadow p-4 h-full flex flex-col">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">
-                4-Week Burndown
+                {t('insights.burndown.title', '4-Week Burndown')}
             </h3>
             {!hasCompletedAt && !loading && allTasks.length > 0 && (
                 <p className="text-[10px] text-gray-400 dark:text-gray-500 mb-1 leading-tight">
-                    Tasks created (completion tracking coming soon)
+                    {t(
+                        'insights.burndown.completionSoon',
+                        'Tasks created (completion tracking coming soon)'
+                    )}
                 </p>
             )}
             <div ref={containerRef} className="flex-1 min-h-0 relative">
                 {loading && (
                     <div className="flex items-center justify-center h-full">
                         <span className="text-xs text-gray-400 dark:text-gray-500">
-                            Loading…
+                            {t('insights.burndown.loading', 'Loading…')}
                         </span>
                     </div>
                 )}
                 {!loading && allTasks.length === 0 && (
                     <div className="flex items-center justify-center h-full">
                         <span className="text-xs text-gray-400 dark:text-gray-500">
-                            No task data
+                            {t('insights.burndown.noData', 'No task data')}
                         </span>
                     </div>
                 )}

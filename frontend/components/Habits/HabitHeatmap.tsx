@@ -12,6 +12,7 @@ import {
     toDayKey,
     weekdayLabel,
 } from '../../utils/habitUtils';
+import { getIntlLocale } from '../../utils/dateUtils';
 
 interface HabitHeatmapProps {
     habit: Task;
@@ -71,7 +72,7 @@ const HabitHeatmap: React.FC<HabitHeatmapProps> = ({
         );
         if (!firstOfMonth && index !== 0) return null;
         const date = firstOfMonth || new Date(year, 0, 1);
-        return date.toLocaleDateString(undefined, { month: 'short' });
+        return date.toLocaleDateString(getIntlLocale(), { month: 'short' });
     });
 
     const cell = (date: Date) => {
@@ -109,7 +110,7 @@ const HabitHeatmap: React.FC<HabitHeatmapProps> = ({
             label = t('habits.dayOff', 'Day off');
         }
 
-        const title = `${date.toLocaleDateString(undefined, {
+        const title = `${date.toLocaleDateString(getIntlLocale(), {
             weekday: 'short',
             month: 'short',
             day: 'numeric',
