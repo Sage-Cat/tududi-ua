@@ -1614,29 +1614,6 @@ const TaskDetails: React.FC = () => {
         }
     };
 
-    const handlePriorityUpdate = async (priority: any) => {
-        if (!task?.uid) return;
-
-        try {
-            taskModifiedRef.current = true;
-            await updateTask(task.uid, {
-                priority: priority,
-            });
-            const updatedTask = await fetchTaskByUid(uid!);
-            tasksStore.updateTaskInStore(updatedTask);
-            setTimelineRefreshKey((prev) => prev + 1);
-            showSuccessToast(
-                t('task.priorityUpdated', 'Priority updated successfully')
-            );
-        } catch (error) {
-            console.error('Error updating priority:', error);
-            showErrorToast(
-                t('task.priorityUpdateError', 'Failed to update priority')
-            );
-            throw error;
-        }
-    };
-
     if (loading) {
         return <LoadingScreen />;
     }
@@ -1675,7 +1652,6 @@ const TaskDetails: React.FC = () => {
                     task={task}
                     onTitleUpdate={handleTitleUpdate}
                     onStatusUpdate={handleStatusUpdate}
-                    onPriorityUpdate={handlePriorityUpdate}
                     onDelete={handleDeleteClick}
                     onSkipOccurrence={
                         canSkipOccurrence ? handleSkipOccurrence : undefined

@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { EyeIcon, PencilIcon } from '@heroicons/react/24/outline';
-import { Task, PriorityType, RecurrenceType } from '../../entities/Task';
+import { Task, RecurrenceType } from '../../entities/Task';
 import { Person } from '../../entities/Person';
 import {
     updateTask,
@@ -19,7 +19,7 @@ import { useToast } from '../Shared/ToastContext';
 import TagInput from '../Tag/TagInput';
 import QuickCaptureInput from '../Inbox/QuickCaptureInput';
 import { resolveTaskTokens } from '../../utils/taskTokens';
-import PriorityDropdown from '../Shared/PriorityDropdown';
+import PrioritySliders, { PriorityPatch } from '../Priority/PrioritySliders';
 import AreaDropdown from '../Shared/AreaDropdown';
 import { resolveTaskArea } from '../../utils/taskArea';
 import DateTimePicker from '../Shared/DateTimePicker';
@@ -76,7 +76,10 @@ interface TaskFormState {
     name: string;
     note: string;
     status: number;
-    priority: PriorityType;
+    importance: number | null;
+    urgency: number | null;
+    meaningfulness: number | null;
+    urgencyMode: 'auto' | 'manual';
     projectId: number | null;
     areaId: number | null;
     dueDate: string;
@@ -93,7 +96,10 @@ const toFormState = (task: Task): TaskFormState => ({
     name: task.name ?? '',
     note: task.note ?? '',
     status: getStatusValue(task.status as any),
-    priority: (task.priority ?? null) as PriorityType,
+    importance: task.importance ?? null,
+    urgency: task.urgency ?? null,
+    meaningfulness: task.meaningfulness ?? null,
+    urgencyMode: task.urgency_mode === 'manual' ? 'manual' : 'auto',
     projectId: task.project_id ?? null,
     areaId: task.area_id ?? null,
     dueDate: task.due_date ? String(task.due_date).split('T')[0] : '',
@@ -223,6 +229,22 @@ const TaskModal: React.FC<TaskModalProps> = ({
         value: TaskFormState[K]
     ) => setForm((prev) => ({ ...prev, [key]: value }));
 
+    // The sliders change the form; the rating saves with the other fields.
+    const handlePriorityCommit = (patch: PriorityPatch) =>
+        setForm((prev) => ({
+            ...prev,
+            ...(patch.importance !== undefined && {
+                importance: patch.importance,
+            }),
+            ...(patch.urgency !== undefined && { urgency: patch.urgency }),
+            ...(patch.meaningfulness !== undefined && {
+                meaningfulness: patch.meaningfulness,
+            }),
+            ...(patch.urgency_mode !== undefined && {
+                urgencyMode: patch.urgency_mode,
+            }),
+        }));
+
     const handleTagsChange = useCallback((tags: string[]) => {
         setForm((prev) => ({ ...prev, tags }));
     }, []);
@@ -268,8 +290,13 @@ const TaskModal: React.FC<TaskModalProps> = ({
         if (form.note !== original.note)
             changes.note = form.note.trim() || null;
         if (form.status !== original.status) changes.status = form.status;
-        if (form.priority !== original.priority)
-            changes.priority = form.priority;
+        if (form.importance !== original.importance)
+            changes.importance = form.importance;
+        if (form.urgency !== original.urgency) changes.urgency = form.urgency;
+        if (form.meaningfulness !== original.meaningfulness)
+            changes.meaningfulness = form.meaningfulness;
+        if (form.urgencyMode !== original.urgencyMode)
+            changes.urgency_mode = form.urgencyMode;
         if (form.projectId !== original.projectId)
             changes.project_id = form.projectId;
         if (form.areaId !== original.areaId) changes.area_id = form.areaId;
@@ -585,9 +612,22 @@ const TaskModal: React.FC<TaskModalProps> = ({
             </SidePanelSection>
 
             <SidePanelSection title={t('forms.priority', 'Priority')}>
-                <PriorityDropdown
-                    value={form.priority}
-                    onChange={(value) => setField('priority', value)}
+                <PrioritySliders
+                    values={{
+                        importance: form.importance,
+                        urgency: form.urgency,
+                        meaningfulness: form.meaningfulness,
+                        urgency_mode: form.urgencyMode,
+                    }}
+                    urgencyEffective={
+                        form.urgencyMode === (task.urgency_mode ?? 'auto') &&
+                        form.urgency === (task.urgency ?? null)
+                            ? task.urgency_effective
+                            : null
+                    }
+                    score={isDirty ? null : task.priority_score}
+                    showScore={!isDirty}
+                    onCommit={handlePriorityCommit}
                 />
             </SidePanelSection>
 

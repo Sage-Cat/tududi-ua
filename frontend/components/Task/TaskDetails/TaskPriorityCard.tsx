@@ -11,18 +11,15 @@ import {
     PriorityExplanation,
 } from '../../../utils/priorityService';
 import PriorityScoreBadge from '../../Priority/PriorityScoreBadge';
+import PrioritySliders from '../../Priority/PrioritySliders';
 
 interface TaskPriorityCardProps {
     task: Task;
     onChange: (patch: Partial<Task>) => Promise<void> | void;
 }
 
-type Dimension = 'importance' | 'urgency' | 'meaningfulness';
-
-const LEVELS = [0, 1, 2, 3, 4, 5];
-
-// Importance, urgency and meaningfulness (0-5), the overrides, and why the
-// score is what it is. Clicking the selected value again clears it.
+// Importance, urgency and meaningfulness on 1-5 sliders, the overrides, and
+// why the score is what it is.
 const TaskPriorityCard: React.FC<TaskPriorityCardProps> = ({
     task,
     onChange,
@@ -55,36 +52,6 @@ const TaskPriorityCard: React.FC<TaskPriorityCardProps> = ({
         task.urgency,
         task.meaningfulness,
     ]);
-
-    const rows: Array<{ key: Dimension; label: string; hint: string }> = [
-        {
-            key: 'importance',
-            label: t('priority.importance', 'Importance'),
-            hint: t(
-                'priority.importanceHint',
-                'Consequences of doing or neglecting it'
-            ),
-        },
-        {
-            key: 'urgency',
-            label: t('priority.urgency', 'Urgency'),
-            hint: t('priority.urgencyHint', 'How time-sensitive it is'),
-        },
-        {
-            key: 'meaningfulness',
-            label: t('priority.meaningfulness', 'Meaningfulness'),
-            hint: t(
-                'priority.meaningfulnessHint',
-                'Contribution to long-term goals and values'
-            ),
-        },
-    ];
-
-    const autoUrgency =
-        task.urgency_mode !== 'manual' &&
-        task.urgency_effective !== null &&
-        task.urgency_effective !== undefined &&
-        task.urgency_effective !== task.urgency;
 
     const saveOverride = () => {
         const trimmed = override.trim();
@@ -144,80 +111,11 @@ const TaskPriorityCard: React.FC<TaskPriorityCardProps> = ({
                 </div>
             </div>
             <div className="rounded-lg shadow-sm bg-white dark:bg-gray-900 border-2 border-gray-50 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 p-4 transition-colors space-y-3">
-                {rows.map((row) => {
-                    const value = task[row.key] ?? null;
-                    return (
-                        <div key={row.key}>
-                            <div
-                                className="flex items-baseline justify-between text-xs text-gray-600 dark:text-gray-400 mb-1"
-                                title={row.hint}
-                            >
-                                <span>{row.label}</span>
-                                {row.key === 'urgency' && (
-                                    <button
-                                        type="button"
-                                        className="text-[11px] underline decoration-dotted"
-                                        onClick={() =>
-                                            onChange({
-                                                urgency_mode:
-                                                    task.urgency_mode ===
-                                                    'manual'
-                                                        ? 'auto'
-                                                        : 'manual',
-                                            })
-                                        }
-                                        title={t(
-                                            'priority.urgencyModeHint',
-                                            'Auto: the due date and estimate can raise urgency. Manual: only your value counts.'
-                                        )}
-                                    >
-                                        {task.urgency_mode === 'manual'
-                                            ? t('priority.manual', 'manual')
-                                            : t('priority.auto', 'auto')}
-                                    </button>
-                                )}
-                            </div>
-                            <div
-                                className="flex gap-1"
-                                role="radiogroup"
-                                aria-label={row.label}
-                            >
-                                {LEVELS.map((level) => (
-                                    <button
-                                        key={level}
-                                        type="button"
-                                        role="radio"
-                                        aria-checked={value === level}
-                                        onClick={() =>
-                                            onChange({
-                                                [row.key]:
-                                                    value === level
-                                                        ? null
-                                                        : level,
-                                            } as Partial<Task>)
-                                        }
-                                        className={`flex-1 h-7 rounded text-xs font-medium border transition-colors ${
-                                            value === level
-                                                ? 'bg-blue-600 border-blue-600 text-white'
-                                                : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-                                        }`}
-                                    >
-                                        {level}
-                                    </button>
-                                ))}
-                            </div>
-                            {row.key === 'urgency' && autoUrgency && (
-                                <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
-                                    {t(
-                                        'priority.urgencyFromDeadline',
-                                        'Counted as {{value}} from the due date',
-                                        { value: task.urgency_effective }
-                                    )}
-                                </p>
-                            )}
-                        </div>
-                    );
-                })}
+                <PrioritySliders
+                    values={task}
+                    urgencyEffective={task.urgency_effective}
+                    onCommit={(patch) => onChange(patch as Partial<Task>)}
+                />
 
                 <div className="pt-2 border-t border-gray-100 dark:border-gray-800 space-y-2 text-xs text-gray-700 dark:text-gray-300">
                     <label className="flex items-center gap-2">

@@ -169,26 +169,33 @@ const EisenhowerMatrix: React.FC = () => {
         }
     };
 
-    // A rated task moves by importance and urgency, just across the axes.
+    // A task moves by importance and urgency, just across the axes. An
+    // unrated task gets an importance either way, so from then on its
+    // rating places it, not the old low/medium/high priority.
     const dimensionChanges = (
         task: Task,
         targetImportant: boolean,
         targetUrgent: boolean
     ): Partial<Task> => {
         const changes: Partial<Task> = {};
-        const importance = task.importance as number;
-        if (targetImportant && importance < thresholds.important_min) {
+        const importance = isRated(task) ? (task.importance as number) : null;
+        if (targetImportant && (importance === null || importance < thresholds.important_min)) {
             changes.importance = thresholds.important_min;
-        } else if (!targetImportant && importance >= thresholds.important_min) {
-            changes.importance = thresholds.important_min - 1;
+        } else if (!targetImportant && (importance === null || importance >= thresholds.important_min)) {
+            changes.importance = Math.max(0, thresholds.important_min - 1);
         }
         const effective = task.urgency_effective ?? 0;
-        if (!targetUrgent && effective >= thresholds.urgent_min) {
+        if (targetUrgent && effective < thresholds.urgent_min) {
+            // The urgency the user sets is a floor; in auto mode a due date
+            // can still raise it.
+            changes.urgency = thresholds.urgent_min;
+            changes.urgency_effective = thresholds.urgent_min;
+        } else if (!targetUrgent && effective >= thresholds.urgent_min) {
             // A due date keeps a task urgent in auto mode; dragging it out
             // means the user sets the urgency by hand.
-            changes.urgency = thresholds.urgent_min - 1;
+            changes.urgency = Math.max(0, thresholds.urgent_min - 1);
             changes.urgency_mode = 'manual';
-            changes.urgency_effective = thresholds.urgent_min - 1;
+            changes.urgency_effective = Math.max(0, thresholds.urgent_min - 1);
         }
         return changes;
     };
@@ -196,22 +203,16 @@ const EisenhowerMatrix: React.FC = () => {
     const moveTaskToQuadrant = async (task: Task, targetKey: string) => {
         const { important: targetImportant, urgent: targetUrgent } = QUADRANT_AXES[targetKey];
 
-        // Tags: add or remove the 'urgent' tag
-        const otherTags = (task.tags || []).filter((tag) => tag.name.toLowerCase() !== URGENT_TAG);
+        // Urgency now comes from the rating. The 'urgent' tag is not added
+        // any more, but it is removed when the task leaves the urgent side,
+        // since it would keep the task there.
         const newTags = targetUrgent
-            ? [...otherTags, { name: URGENT_TAG }]
-            : otherTags;
+            ? task.tags || []
+            : (task.tags || []).filter((tag) => tag.name.toLowerCase() !== URGENT_TAG);
 
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { subtasks: _subtasks, ...taskWithoutSubtasks } = task;
-        const changes = isRated(task)
-            ? dimensionChanges(task, targetImportant, targetUrgent)
-            : {
-                  // Unrated: bump to MEDIUM if moving to important and currently LOW; demote to LOW otherwise
-                  priority: targetImportant
-                      ? Math.max(typeof task.priority === 'number' ? task.priority : 0, 1)
-                      : 0,
-              };
+        const changes = dimensionChanges(task, targetImportant, targetUrgent);
         const updatedTask: Task = { ...taskWithoutSubtasks, name: task.original_name || task.name, ...changes, tags: newTags };
 
         // Optimistic update so the task moves instantly
@@ -425,7 +426,7 @@ const EisenhowerMatrix: React.FC = () => {
                         {t('sidebar.eisenhower', 'Eisenhower Matrix')}
                     </h2>
                     <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 italic">
-                        {t('tasks.eisenhower.dimensionsHint', "Rated tasks sit by importance and urgency, others by priority and the 'urgent' tag. M marks meaningfulness.")}
+                        {t('tasks.eisenhower.dimensionsHint', "Tasks sit by importance and urgency. Unrated ones go by the old priority and the 'urgent' tag until you drag them, which rates them. M marks meaningfulness.")}
                     </p>
                 </div>
             </div>

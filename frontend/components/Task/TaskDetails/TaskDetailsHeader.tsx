@@ -1,20 +1,17 @@
 import React, { useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-    CheckIcon,
     XMarkIcon,
     FolderIcon,
     TagIcon,
-    ChevronDownIcon,
     ExclamationTriangleIcon,
-    FireIcon,
     ArrowUpIcon,
-    ArrowDownIcon,
     SparklesIcon,
 } from '@heroicons/react/24/outline';
 import { Link } from 'react-router-dom';
 import Tooltip from '../../Shared/Tooltip';
-import { Task, PriorityType } from '../../../entities/Task';
+import { Task } from '../../../entities/Task';
+import PriorityScoreBadge from '../../Priority/PriorityScoreBadge';
 import BackButton from '../../Shared/BackButton';
 import { formatDateTime } from '../../../utils/dateUtils';
 import TaskStatusControl from '../TaskStatusControl';
@@ -27,7 +24,6 @@ interface TaskDetailsHeaderProps {
     task: Task;
     onTitleUpdate: (newTitle: string) => Promise<void>;
     onStatusUpdate: (newStatus: number) => Promise<void>;
-    onPriorityUpdate: (newPriority: PriorityType) => Promise<void>;
     onDelete: () => void;
     onSkipOccurrence?: () => void;
     getProjectLink?: (project: any) => string;
@@ -53,7 +49,6 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
     task,
     onTitleUpdate,
     onStatusUpdate,
-    onPriorityUpdate,
     onDelete,
     onSkipOccurrence,
     onEdit,
@@ -81,11 +76,9 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
     const [actionsMenuStyle, setActionsMenuStyle] =
         useState<React.CSSProperties>({});
     const [actionsMenuReady, setActionsMenuReady] = useState(false);
-    const [priorityDropdownOpen, setPriorityDropdownOpen] = useState(false);
     const pressingInsideTitleRef = useRef(false);
     const actionsMenuRef = useRef<HTMLDivElement>(null);
     const actionsMenuDropdownRef = useRef<HTMLDivElement>(null);
-    const priorityDropdownRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         setEditedTitle(task.name);
@@ -148,21 +141,14 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
             ) {
                 setActionsMenuOpen(false);
             }
-            if (
-                priorityDropdownOpen &&
-                priorityDropdownRef.current &&
-                !priorityDropdownRef.current.contains(e.target as Node)
-            ) {
-                setPriorityDropdownOpen(false);
-            }
         };
 
-        if (actionsMenuOpen || priorityDropdownOpen) {
+        if (actionsMenuOpen) {
             document.addEventListener('mousedown', handleClickOutside);
             return () =>
                 document.removeEventListener('mousedown', handleClickOutside);
         }
-    }, [actionsMenuOpen, priorityDropdownOpen]);
+    }, [actionsMenuOpen]);
 
     const handleStartTitleEdit = () => {
         setIsEditingTitle(true);
@@ -188,81 +174,6 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
         if (currentStatusValue !== nextStatusValue) {
             await onStatusUpdate(nextStatusValue);
         }
-    };
-
-    const getPriorityLabel = (priorityOverride?: PriorityType) => {
-        const priority =
-            typeof priorityOverride !== 'undefined'
-                ? priorityOverride
-                : task.priority;
-
-        if (priority === 'low' || priority === 0) {
-            return t('priority.low', 'Low');
-        } else if (priority === 'medium' || priority === 1) {
-            return t('priority.medium', 'Medium');
-        } else if (priority === 'high' || priority === 2) {
-            return t('priority.high', 'High');
-        }
-        return t('priority.none', 'None');
-    };
-
-    const getPriorityButtonClass = () => {
-        const priority = task.priority;
-
-        if (priority === null || priority === undefined) {
-            return 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1 sm:gap-2 sm:ml-1 border border-gray-300 text-gray-600 dark:border-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/60';
-        }
-
-        const baseClass =
-            'px-2 sm:px-2.5 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1 sm:gap-2 sm:ml-1 border';
-
-        if (priority === 'low' || priority === 0) {
-            return `${baseClass} border-blue-500 text-blue-600 dark:border-blue-400 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30`;
-        } else if (priority === 'medium' || priority === 1) {
-            return `${baseClass} border-yellow-500 text-yellow-600 dark:border-yellow-400 dark:text-yellow-300 hover:bg-yellow-50 dark:hover:bg-yellow-900/30`;
-        } else if (priority === 'high' || priority === 2) {
-            return `${baseClass} border-red-500 text-red-600 dark:border-red-400 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/30`;
-        }
-        return `${baseClass} border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/60`;
-    };
-
-    const handlePriorityChange = async (newPriority: PriorityType) => {
-        setPriorityDropdownOpen(false);
-        await onPriorityUpdate(newPriority);
-    };
-
-    const getPriorityIcon = (
-        priorityOverride?: PriorityType
-    ): React.ElementType => {
-        const priority =
-            typeof priorityOverride !== 'undefined'
-                ? priorityOverride
-                : task.priority;
-
-        if (priority === 'low' || priority === 0) {
-            return ArrowDownIcon;
-        } else if (priority === 'medium' || priority === 1) {
-            return ArrowUpIcon;
-        } else if (priority === 'high' || priority === 2) {
-            return FireIcon;
-        }
-        return XMarkIcon;
-    };
-
-    const getPriorityIconClass = (priorityOverride?: PriorityType) => {
-        const priority =
-            typeof priorityOverride !== 'undefined'
-                ? priorityOverride
-                : task.priority;
-
-        if (priority === 'low' || priority === 0) {
-            return 'text-blue-500 dark:text-blue-400';
-        } else if (priority === 'medium' || priority === 1) {
-            return 'text-yellow-500 dark:text-yellow-400';
-        } else if (priority === 'high' || priority === 2) {
-            return 'text-red-500 dark:text-red-400';
-        }
-        return 'text-gray-500 dark:text-gray-400';
     };
 
     const formattedUpdatedAt = task.updated_at
@@ -342,172 +253,35 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
                                             className="flex-shrink-0"
                                         />
 
-                                        {/* Priority Dropdown Button - Next to status */}
-                                        <div
-                                            className="relative flex-shrink-0"
-                                            ref={priorityDropdownRef}
-                                        >
-                                            <button
-                                                className={getPriorityButtonClass()}
-                                                onClick={(e) => {
-                                                    e.preventDefault();
-                                                    e.stopPropagation();
-                                                    setPriorityDropdownOpen(
-                                                        !priorityDropdownOpen
-                                                    );
-                                                }}
-                                                aria-haspopup="true"
-                                                aria-expanded={
-                                                    priorityDropdownOpen
-                                                }
-                                            >
-                                                {React.createElement(
-                                                    getPriorityIcon(),
-                                                    {
-                                                        className: `h-4 w-4 ${getPriorityIconClass()}`,
+                                        {/* Priority score; the sliders are in the Priority card */}
+                                        {task.priority_score !== null &&
+                                        task.priority_score !== undefined ? (
+                                            <span className="flex-shrink-0 sm:ml-1">
+                                                <PriorityScoreBadge
+                                                    score={task.priority_score}
+                                                    importance={task.importance}
+                                                    urgency={
+                                                        task.urgency_effective
                                                     }
+                                                    meaningfulness={
+                                                        task.meaningfulness
+                                                    }
+                                                    size="md"
+                                                />
+                                            </span>
+                                        ) : (
+                                            <span
+                                                className="flex-shrink-0 sm:ml-1 px-2 py-0.5 rounded border border-dashed border-gray-300 dark:border-gray-600 text-xs italic text-gray-400 dark:text-gray-500"
+                                                data-testid="priority-not-rated"
+                                            >
+                                                {t(
+                                                    'priority.notRated',
+                                                    'not rated'
                                                 )}
-                                                <span className="capitalize hidden sm:inline">
-                                                    {getPriorityLabel()}
-                                                </span>
-                                                <ChevronDownIcon className="h-4 w-4" />
-                                            </button>
-                                            {priorityDropdownOpen && (
-                                                <div className="absolute left-0 sm:right-0 sm:left-auto mt-2 w-48 rounded-lg shadow-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 z-20">
-                                                    <button
-                                                        className={`w-full text-left px-3 py-2 text-sm rounded-t-lg flex items-center gap-2 ${
-                                                            task.priority ===
-                                                                null ||
-                                                            task.priority ===
-                                                                undefined
-                                                                ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-medium'
-                                                                : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'
-                                                        }`}
-                                                        onClick={(e) => {
-                                                            e.preventDefault();
-                                                            e.stopPropagation();
-                                                            handlePriorityChange(
-                                                                null
-                                                            );
-                                                        }}
-                                                    >
-                                                        <XMarkIcon
-                                                            className={`h-4 w-4 ${getPriorityIconClass(null)}`}
-                                                        />
-                                                        <span className="capitalize flex-1">
-                                                            {t(
-                                                                'priority.none',
-                                                                'None'
-                                                            )}
-                                                        </span>
-                                                        {(task.priority ===
-                                                            null ||
-                                                            task.priority ===
-                                                                undefined) && (
-                                                            <CheckIcon className="h-4 w-4" />
-                                                        )}
-                                                    </button>
-                                                    <button
-                                                        className={`w-full text-left px-3 py-2 text-sm flex items-center gap-2 ${
-                                                            task.priority ===
-                                                                'low' ||
-                                                            task.priority === 0
-                                                                ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-medium'
-                                                                : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'
-                                                        }`}
-                                                        onClick={(e) => {
-                                                            e.preventDefault();
-                                                            e.stopPropagation();
-                                                            handlePriorityChange(
-                                                                'low'
-                                                            );
-                                                        }}
-                                                    >
-                                                        <ArrowDownIcon
-                                                            className={`h-4 w-4 ${getPriorityIconClass('low')}`}
-                                                        />
-                                                        <span className="capitalize flex-1">
-                                                            {t(
-                                                                'priority.low',
-                                                                'Low'
-                                                            )}
-                                                        </span>
-                                                        {(task.priority ===
-                                                            'low' ||
-                                                            task.priority ===
-                                                                0) && (
-                                                            <CheckIcon className="h-4 w-4" />
-                                                        )}
-                                                    </button>
-                                                    <button
-                                                        className={`w-full text-left px-3 py-2 text-sm flex items-center gap-2 ${
-                                                            task.priority ===
-                                                                'medium' ||
-                                                            task.priority === 1
-                                                                ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-medium'
-                                                                : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'
-                                                        }`}
-                                                        onClick={(e) => {
-                                                            e.preventDefault();
-                                                            e.stopPropagation();
-                                                            handlePriorityChange(
-                                                                'medium'
-                                                            );
-                                                        }}
-                                                    >
-                                                        <ArrowUpIcon
-                                                            className={`h-4 w-4 ${getPriorityIconClass('medium')}`}
-                                                        />
-                                                        <span className="capitalize flex-1">
-                                                            {t(
-                                                                'priority.medium',
-                                                                'Medium'
-                                                            )}
-                                                        </span>
-                                                        {(task.priority ===
-                                                            'medium' ||
-                                                            task.priority ===
-                                                                1) && (
-                                                            <CheckIcon className="h-4 w-4" />
-                                                        )}
-                                                    </button>
-                                                    <button
-                                                        className={`w-full text-left px-3 py-2 text-sm rounded-b-lg flex items-center gap-2 ${
-                                                            task.priority ===
-                                                                'high' ||
-                                                            task.priority === 2
-                                                                ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-medium'
-                                                                : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'
-                                                        }`}
-                                                        onClick={(e) => {
-                                                            e.preventDefault();
-                                                            e.stopPropagation();
-                                                            handlePriorityChange(
-                                                                'high'
-                                                            );
-                                                        }}
-                                                    >
-                                                        <FireIcon
-                                                            className={`h-4 w-4 ${getPriorityIconClass('high')}`}
-                                                        />
-                                                        <span className="capitalize flex-1">
-                                                            {t(
-                                                                'priority.high',
-                                                                'High'
-                                                            )}
-                                                        </span>
-                                                        {(task.priority ===
-                                                            'high' ||
-                                                            task.priority ===
-                                                                2) && (
-                                                            <CheckIcon className="h-4 w-4" />
-                                                        )}
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
+                                            </span>
+                                        )}
 
-                                        {/* Past Due Badge - Right of priority button */}
+                                        {/* Past Due Badge - Right of the priority score */}
                                         {showPastDueBadge && (
                                             <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 flex-shrink-0">
                                                 <ExclamationTriangleIcon className="h-3 w-3 text-red-600 dark:text-red-400" />

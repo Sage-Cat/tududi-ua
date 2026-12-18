@@ -20,8 +20,8 @@ import {
 import { Task } from '../../../entities/Task';
 import { Project } from '../../../entities/Project';
 import { Person } from '../../../entities/Person';
-import PriorityDropdown from '../../Shared/PriorityDropdown';
-import PriorityBadge, { toPriorityLevel } from '../../Shared/PriorityBadge';
+import PriorityPopover from '../../Priority/PriorityPopover';
+import PriorityScoreBadge from '../../Priority/PriorityScoreBadge';
 import DateTimePicker from '../../Shared/DateTimePicker';
 import { fromDueParts, toDueParts } from '../../../utils/dueDateTime';
 import PersonDropdown from '../../Shared/PersonDropdown';
@@ -91,31 +91,38 @@ const TaskRowToolbar: React.FC<TaskRowToolbarProps> = ({
 
     return (
         <div className="flex flex-wrap items-center gap-1 border-t border-gray-100 dark:border-gray-800 pt-2 mt-2">
-            {/* Priority */}
-            <PriorityDropdown
-                value={
-                    (typeof task.priority === 'number'
-                        ? ['low', 'medium', 'high'][task.priority]
-                        : task.priority) as any
-                }
-                onChange={(p) => void setters.setPriority(p)}
+            {/* Priority: importance, urgency and meaningfulness */}
+            <PriorityPopover
+                values={task}
+                urgencyEffective={task.urgency_effective}
+                score={task.priority_score}
+                onCommit={(patch) => void setters.setRating(patch)}
                 renderTrigger={({ onClick, isOpen }) =>
-                    toPriorityLevel(task.priority) ? (
+                    task.priority_score !== null &&
+                    task.priority_score !== undefined ? (
                         <button
                             type="button"
                             onClick={onClick}
                             title={t('forms.task.labels.priority', 'Priority')}
                             aria-haspopup="dialog"
                             aria-expanded={isOpen}
+                            data-testid="task-row-priority"
                             className="rounded-md transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                         >
-                            <PriorityBadge priority={task.priority} size="md" />
+                            <PriorityScoreBadge
+                                score={task.priority_score}
+                                importance={task.importance}
+                                urgency={task.urgency_effective}
+                                meaningfulness={task.meaningfulness}
+                                size="md"
+                            />
                         </button>
                     ) : (
                         <ToolbarButton
                             onClick={onClick}
                             open={isOpen}
-                            label={t('forms.task.labels.priority', 'Priority')}
+                            label={t('priority.rate', 'Rate priority')}
+                            badge={t('priority.rateShort', 'Rate')}
                             icon={<FlagIcon className="h-4 w-4" />}
                         />
                     )

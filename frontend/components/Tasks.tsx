@@ -561,7 +561,6 @@ const Tasks: React.FC = () => {
     const sortOptions: SortOption[] = [
         { value: 'due_date:asc', label: t('sort.due_date', 'Due Date') },
         { value: 'name:asc', label: t('sort.name', 'Name') },
-        { value: 'priority:desc', label: t('sort.priority', 'Priority') },
         {
             value: 'priority_score:desc',
             label: t('sort.priority_score', 'Priority score'),

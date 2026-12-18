@@ -11,6 +11,16 @@ export const bandOf = (score: number | null | undefined) => {
     return 'low';
 };
 
+// The three-step level a score stands for, where a colour or weight has only
+// three steps; an unrated task has none.
+export const levelOfScore = (
+    score: number | null | undefined
+): 'low' | 'medium' | 'high' | null => {
+    const band = bandOf(score);
+    if (band === 'unrated') return null;
+    return band === 'critical' ? 'high' : band;
+};
+
 export const BAND_CLASSES: Record<string, string> = {
     critical:
         'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 border-red-200 dark:border-red-800',

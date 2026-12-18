@@ -38,11 +38,10 @@ import QuickCaptureInput, {
     QuickCaptureInputHandle,
 } from '../../Inbox/QuickCaptureInput';
 import { useStore } from '../../../store/useStore';
-import PriorityScoreBadge from '../../Priority/PriorityScoreBadge';
-import PriorityBadge, {
-    PriorityLevel,
-    toPriorityLevel,
-} from '../../Shared/PriorityBadge';
+import PriorityScoreBadge, {
+    levelOfScore,
+} from '../../Priority/PriorityScoreBadge';
+import { PriorityLevel } from '../../Shared/PriorityBadge';
 import { openTaskPanel } from '../../../store/taskPanelStore';
 
 interface TaskRowCollapsedProps {
@@ -79,7 +78,8 @@ const tagColorStyle = (color?: string): React.CSSProperties | undefined => {
 };
 
 // In quiet-sheet lists the card's colored edge is hidden, so priority shows
-// as title weight instead: bolder for higher priority, low a shade lighter.
+// as title weight instead: bolder for a higher score, low a shade lighter.
+// Unrated tasks keep the normal weight.
 const sheetTitleWeightClass = (
     level: PriorityLevel | null,
     completed: boolean
@@ -245,8 +245,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
     const showArea = !!area?.name;
     const hasMeta =
         !compact &&
-        (!!toPriorityLevel(task.priority) ||
-            task.priority_score != null ||
+        (task.priority_score != null ||
             showProject ||
             showArea ||
             (task.tags && task.tags.length > 0) ||
@@ -343,7 +342,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                                     ? 'text-gray-400 dark:text-gray-500 line-through'
                                     : 'text-gray-900 dark:text-gray-200'
                             } ${sheetTitleWeightClass(
-                                toPriorityLevel(task.priority),
+                                levelOfScore(task.priority_score),
                                 isTaskCompleted(task.status)
                             )}`}
                         >
@@ -423,7 +422,6 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                             urgency={task.urgency_effective}
                             meaningfulness={task.meaningfulness}
                         />
-                        <PriorityBadge priority={task.priority} />
                         {task.parent_task && (
                             <span className="flex items-center">
                                 <ArrowUpIcon className="h-3 w-3 mr-1 flex-shrink-0" />

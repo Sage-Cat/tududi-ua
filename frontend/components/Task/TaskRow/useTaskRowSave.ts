@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Task, PriorityType } from '../../../entities/Task';
+import { Task } from '../../../entities/Task';
+import { PriorityPatch } from '../../Priority/PrioritySliders';
 import { updateTask } from '../../../utils/tasksService';
 import { useToast } from '../../Shared/ToastContext';
 import { useStore } from '../../../store/useStore';
@@ -24,7 +25,7 @@ type RecurrencePayload = Partial<
 export interface TaskRowSetters {
     setTitle: (title: string) => Promise<void>;
     setNote: (note: string) => Promise<void>;
-    setPriority: (priority: PriorityType) => Promise<void>;
+    setRating: (patch: PriorityPatch) => Promise<void>;
     setDue: (date: string | null, time: string | null) => Promise<void>;
     setStart: (date: string | null, time: string | null) => Promise<void>;
     setDeferUntil: (deferUntil: string | null) => Promise<void>;
@@ -96,11 +97,12 @@ export const useTaskRowSave = (
                 'task.contentUpdateError',
                 'Failed to update note'
             ),
-        setPriority: (priority) =>
+        // The response carries the recalculated score and urgency.
+        setRating: (patch) =>
             save(
-                { priority },
-                'task.priorityUpdateError',
-                'Failed to update priority'
+                patch as Partial<Task>,
+                'priority.saveError',
+                'Failed to update the priority'
             ),
         setDue: (date, time) =>
             save(

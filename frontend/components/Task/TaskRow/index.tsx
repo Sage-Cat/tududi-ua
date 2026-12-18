@@ -44,15 +44,13 @@ import {
     TASK_PANEL_DELETED_EVENT,
     TaskPanelDeletedDetail,
 } from '../../../store/taskPanelStore';
+import { levelOfScore } from '../../Priority/PriorityScoreBadge';
 
+// The card's left edge shows the score's level; unrated tasks have none.
 const getPriorityBorderClassName = (
-    priority?: Task['priority'] | number
+    level: 'low' | 'medium' | 'high' | null
 ): string => {
-    let p = priority;
-    if (typeof p === 'number') {
-        p = (['low', 'medium', 'high'] as const)[p] || undefined;
-    }
-    switch (p) {
+    switch (level) {
         case 'high':
             return 'border-l-[3px] border-l-red-500';
         case 'medium':
@@ -494,7 +492,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
     const priorityBorderClass =
         isInCompletedSection || isTaskCompleted(task.status)
             ? 'border-l-[3px] border-l-green-500'
-            : getPriorityBorderClassName(task.priority);
+            : getPriorityBorderClassName(levelOfScore(task.priority_score));
 
     const hasInitialSubtasks = !!(task.subtasks && task.subtasks.length > 0);
     const shouldShowSubtasksIcon =

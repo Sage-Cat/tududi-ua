@@ -211,7 +211,8 @@
       "important": "Important",
       "notImportant": "Not Important",
       "dropHere": "Drop here",
-      "urgentHint": "Tag tasks with 'urgent' to mark them as urgent"
+      "urgentHint": "Tag tasks with 'urgent' to mark them as urgent",
+      "dimensionsHint": "Tasks sit by importance and urgency. Unrated ones go by the old priority and the 'urgent' tag until you drag them, which rates them. M marks meaningfulness."
     },
     "kanban": {
       "title": "Kanban Board",
@@ -1132,7 +1133,19 @@
     "none": "None",
     "low": "Low",
     "medium": "Medium",
-    "high": "High"
+    "high": "High",
+    "notRated": "not rated",
+    "clear": "Clear",
+    "scoreLabel": "Score",
+    "rate": "Rate priority",
+    "rateShort": "Rate",
+    "band": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "unrated": "Not rated"
+    }
   },
   "status": {
     "notStarted": "Not Started",
