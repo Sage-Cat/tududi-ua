@@ -266,3 +266,29 @@ describe('service worker offline sign-in', () => {
         expect(sw.idb.rows.size).toBe(1);
     });
 });
+
+describe('service worker translations', () => {
+    const LOCALE = `${ORIGIN}/locales/ua/translation.json`;
+
+    it('fetches a translation from the network even when one is cached', async () => {
+        const fresh = new FakeResponse('{}');
+        const sw = loadWorker(async () => fresh);
+        const stale = new FakeResponse('{}');
+        sw.caches.stores.set('tududi-v4', new Map([[LOCALE, stale]]));
+
+        const response = await sw.get(LOCALE);
+
+        expect(response).toBe(fresh);
+        expect(sw.caches.stores.get('tududi-v4')!.get(LOCALE)).toBe(fresh);
+    });
+
+    it('serves the cached translation when offline', async () => {
+        const sw = loadWorker(async () => {
+            throw new TypeError('Failed to fetch');
+        });
+        const cached = new FakeResponse('{}');
+        sw.caches.stores.set('tududi-v4', new Map([[LOCALE, cached]]));
+
+        expect(await sw.get(LOCALE)).toBe(cached);
+    });
+});
