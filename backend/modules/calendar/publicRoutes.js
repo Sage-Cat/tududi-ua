@@ -16,7 +16,8 @@ const plain = (res, status, text) =>
 
 // GET /ics/tasks/<token>.ics - no sign-in: calendar apps cannot log in.
 // Works only where the server is reachable; the app never publishes it.
-// Whatever goes wrong, an anonymous caller sees only a plain 404 or 429.
+// An anonymous caller sees only plain text: 404, 429, or 503 when the
+// server itself fails, so subscribers retry instead of dropping the feed.
 router.get('/tasks/:file', async (req, res) => {
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -50,7 +51,8 @@ router.get('/tasks/:file', async (req, res) => {
         return res.send(body);
     } catch (err) {
         logError('Task feed request failed', err);
-        return plain(res, 404, 'Not found');
+        res.setHeader('Retry-After', '300');
+        return plain(res, 503, 'Service unavailable');
     }
 });
 
