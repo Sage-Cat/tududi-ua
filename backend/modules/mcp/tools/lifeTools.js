@@ -10,6 +10,25 @@ const { lifeStatistics } = require('../../planning/stats');
 const { runBatch, MAX_OPERATIONS } = require('../../planning/batch');
 const auditService = require('../../ai-audit/service');
 const { isAi } = require('../../ai-audit/actor');
+const agenda = require('../../agenda/service');
+const weeklyLife = require('../../agenda/weekly');
+
+const NEVER_INVENT =
+    'Never invent completions, commitments or events; calendar events are read-only (Proton is the source of truth); AnyHabit is the source of truth for habits.';
+
+// Habit and event numbers next to the brief, when they can be read. The
+// brief itself stays about tasks.
+async function lifeSummary(user) {
+    try {
+        const life = await agenda.lifeCounts(user);
+        return {
+            ...life,
+            see: 'get_daily_agenda for the habits, events, free slots and conflicts of the day',
+        };
+    } catch {
+        return { see: 'get_daily_agenda', unavailable: true };
+    }
+}
 
 // Tools for the three-dimensional priority, planning and reviews,
 // statistics, batch changes and the AI audit log.
@@ -309,18 +328,18 @@ function registerLifeTools(server, context, tools) {
 
     tools.push({
         name: 'get_daily_brief',
-        description:
-            'The most important actionable tasks now (default 3), excluding blocked, deferred and waiting ones, each with the reasons for its rank.',
+        description: `The most important actionable tasks now (default 3), excluding blocked, deferred and waiting ones, each with the reasons for its rank. \`life\` adds separate counts of today's habits and calendar events (not tasks); call get_daily_agenda for the day in full. ${NEVER_INVENT}`,
         inputSchema: {
             type: 'object',
             properties: { limit: { type: 'integer', minimum: 1, maximum: 10 } },
         },
         handler: async (params) =>
-            json(
-                await planning.dailyBrief(context.user, {
+            json({
+                ...(await planning.dailyBrief(context.user, {
                     limit: params.limit ?? 3,
-                })
-            ),
+                })),
+                life: await lifeSummary(context.user),
+            }),
     });
 
     tools.push({
@@ -344,18 +363,21 @@ function registerLifeTools(server, context, tools) {
 
     tools.push({
         name: 'get_weekly_review',
-        description:
-            'The last days (default 7): completed work and its value, created vs completed, per-area balance, neglected areas and projects, upcoming deadlines, goal progress.',
+        description: `The last days (default 7): completed work and its value, created vs completed, per-area balance, neglected areas and projects, upcoming deadlines, goal progress. \`life\` reports separately, never mixed into task numbers: AnyHabit habits (met, failed, exception, no-data days per habit, from AnyHabit data only), native habits, and calendar busy hours. ${NEVER_INVENT}`,
         inputSchema: {
             type: 'object',
             properties: { days: { type: 'integer', minimum: 1, maximum: 90 } },
         },
-        handler: async (params) =>
-            json(
-                await planning.weeklyReview(context.user, {
-                    days: params.days ?? 7,
-                })
-            ),
+        handler: async (params) => {
+            const days = params.days ?? 7;
+            const life = await weeklyLife
+                .weeklyLifeReview(context.user, { days })
+                .catch(() => ({ unavailable: true }));
+            return json({
+                ...(await planning.weeklyReview(context.user, { days })),
+                life,
+            });
+        },
     });
 
     tools.push({

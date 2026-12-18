@@ -4351,5 +4351,42 @@
     "tokenHint": "Create a read and write token in AnyHabit (Developer). It is stored encrypted and never shown again.",
     "browserUrl": "Address in your browser (optional)",
     "browserUrlHint": "Used for the \"Create a habit in AnyHabit\" link."
+  },
+  "agenda": {
+    "loadError": "Could not load the day overview",
+    "retry": "Retry",
+    "freeUnavailable": "Free time is not shown because the calendar could not be read.",
+    "title": "Day overview",
+    "summaryTasks": "Tasks: {{today}} today, {{overdue}} overdue",
+    "summaryHabits": "Habits: {{done}} of {{total}} done",
+    "summaryEvents": "Events: {{count}}",
+    "overdue": "Overdue",
+    "daysOverdue": "{{count}} d late",
+    "priorities": "Priorities",
+    "deadlines": "Deadlines, next 7 days",
+    "hardDeadline": "Hard deadline",
+    "iumHint": "Importance, urgency, meaningfulness (0-5)",
+    "unrated": "unrated",
+    "habits": "Habits",
+    "habitsStale": "AnyHabit data is stale since {{time}}.",
+    "habitsUnavailable": "AnyHabit could not be read right now.",
+    "habit": {
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "open": "Open",
+      "noData": "No data",
+      "off": "Day off"
+    },
+    "events": "Calendar",
+    "calendarStale": "Stale calendars: {{names}}.",
+    "calendarUnavailable": "The calendar could not be read right now.",
+    "since": "since {{time}}",
+    "staleSince": "stale since {{time}}",
+    "noEvents": "No events for this day",
+    "readOnly": "Read-only: change it in your calendar",
+    "allDay": "All day",
+    "freeSlots": "Free time",
+    "conflicts": "Overlaps"
   }
 }

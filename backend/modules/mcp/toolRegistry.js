@@ -15,6 +15,7 @@ const { registerGoalTools } = require('./tools/goalTools');
 const { registerLifeTools } = require('./tools/lifeTools');
 const { registerAnyHabitTools } = require('./tools/anyhabitTools');
 const { registerCalendarTools } = require('./tools/calendarTools');
+const { registerAgendaTools } = require('./tools/agendaTools');
 const { applyClientPolicy } = require('./clientPolicy');
 
 function registerAllTools(server, context, tools) {
@@ -33,6 +34,7 @@ function registerAllTools(server, context, tools) {
     registerLifeTools(server, context, tools);
     registerAnyHabitTools(server, context, tools);
     registerCalendarTools(server, context, tools);
+    registerAgendaTools(server, context, tools);
     applyClientPolicy(context, tools);
 }
 

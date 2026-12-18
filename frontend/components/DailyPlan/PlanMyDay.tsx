@@ -60,6 +60,7 @@ import PlanTips from './PlanTips';
 import { buildTips, rescheduleMissed } from './tips';
 import CandidateList, { CandidateFilter } from './CandidateList';
 import CalendarConflicts from '../Calendar/CalendarConflicts';
+import DayAgenda from './DayAgenda';
 import DayTimeline, { PX_PER_MINUTE } from './DayTimeline';
 import PlanList from './PlanList';
 import { useAiAllowed, useTrialLock } from '../../hooks/useTrialStatus';
@@ -1268,6 +1269,15 @@ const PlanMyDay: React.FC = () => {
                                         }
                                     />
                                 </div>
+                            )}
+
+                            {date && (
+                                <DayAgenda
+                                    date={date}
+                                    defaultOpen={false}
+                                    refreshKey={items}
+                                    className="mb-2"
+                                />
                             )}
 
                             {date && (

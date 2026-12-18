@@ -34,6 +34,7 @@ import { useDailyPlanProgress } from '../../store/dailyPlanStore';
 import { useStore } from '../../store/useStore';
 import TodayUnplanned from './TodayUnplanned';
 import TodayPlanned from './TodayPlanned';
+import DayAgenda from './DayAgenda';
 import { mergeVisibleOrder } from '../Shared/sortableList';
 import { buildTips, rescheduleMissed } from './tips';
 import { useDailyQuote } from './useDailyQuote';
@@ -158,6 +159,12 @@ const TodayPage: React.FC = () => {
 
     const plan = planResponse?.plan ?? null;
     const items = useMemo(() => plan?.items ?? [], [plan]);
+    // Completing, reopening or editing a task changes one of these, and the
+    // day overview reads again
+    const agendaKey = useMemo(
+        () => ({ items, candidates }),
+        [items, candidates]
+    );
     const started = !!plan?.started_at;
     // A row can report an edit from an older render (a delayed refetch), so
     // edits are checked against the latest items.
@@ -510,6 +517,13 @@ const TodayPage: React.FC = () => {
                     <p className="text-gray-500 dark:text-gray-400">
                         {t('common.loading', 'Loading...')}
                     </p>
+                )}
+
+                {planResponse && (
+                    <DayAgenda
+                        date={planResponse.date}
+                        refreshKey={agendaKey}
+                    />
                 )}
 
                 {planResponse && !started && (

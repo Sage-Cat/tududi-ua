@@ -612,4 +612,6 @@ module.exports = {
     neglected,
     goalProgress,
     summarizeValue,
+    isOverdue,
+    isDeferred,
 };
