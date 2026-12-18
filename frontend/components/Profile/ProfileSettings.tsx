@@ -70,6 +70,7 @@ import BillingTab from './tabs/BillingTab';
 import PlanningTab from './tabs/PlanningTab';
 import ImportExportTab from './tabs/ImportExportTab';
 import { getDefaultConfig } from '../../utils/keyboardShortcutsService';
+import { deviceThemeChoice } from '../../utils/themePreference';
 import { PASSWORD_MIN_LENGTH } from '../../utils/passwordPolicy';
 import { getFeatureFlags, type FeatureFlags } from '../../utils/featureFlags';
 import type {
@@ -550,10 +551,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 setFormData({
                     name: data.name || '',
                     surname: data.surname || '',
-                    appearance: (data.ui_settings?.appearance?.theme ??
-                        data.appearance ??
-                        (isDarkMode ? 'dark' : 'light')) as
-                        'light' | 'dark' | 'system',
+                    appearance: deviceThemeChoice(),
                     language: data.language || 'en',
                     timezone: data.timezone || 'UTC',
                     first_day_of_week:
@@ -602,10 +600,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     ui_settings: {
                         ...(data.ui_settings || {}),
                         appearance: {
-                            theme: (data.ui_settings?.appearance?.theme ??
-                                data.appearance ??
-                                (isDarkMode ? 'dark' : 'light')) as
-                                'light' | 'dark' | 'system',
+                            theme: deviceThemeChoice(),
                             contentBackground:
                                 data.ui_settings?.appearance
                                     ?.contentBackground ?? null,
@@ -1221,7 +1216,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             setFormData((prev) => ({
                 ...prev,
                 appearance:
-                    updatedProfile.appearance || prev.appearance || 'light',
+                    prev.appearance || updatedProfile.appearance || 'light',
                 language: updatedProfile.language || prev.language || 'en',
                 timezone: updatedProfile.timezone || prev.timezone || 'UTC',
                 avatar_image:
@@ -1279,8 +1274,10 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     : {}),
             }));
 
-            if (setAppearance && updatedProfile.appearance) {
-                setAppearance(updatedProfile.appearance);
+            // Apply the theme chosen in the form: the profile's appearance
+            // column cannot hold 'system'.
+            if (setAppearance && formData.appearance) {
+                setAppearance(formData.appearance);
             } else if (
                 updatedProfile.appearance !== (isDarkMode ? 'dark' : 'light') &&
                 toggleDarkMode
