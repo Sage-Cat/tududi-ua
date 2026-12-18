@@ -37,7 +37,7 @@ This document explains how tasks work in tududi from a user behavior perspective
 
 - Clicking a task anywhere in the app (lists, Today and the plan, search, notifications, the calendar, the Everyone board, parent links) opens it in the side panel over the current page. Habits still open their own page.
 - A task link, `/task/:uid`, opens all tasks with that task in the side panel. The link icon next to a task's title copies it.
-- The panel form saves name, description, status, priority, project, area, start, due, tags, assignee, defer until and recurrence together on Update. Subtasks, attachments and comments save as soon as they change. Relations stay on the full task page, which is at `/task/:uid/details`.
+- The panel form saves name, description, status, priority ratings, project, area, start, due, tags, assignee, defer until and recurrence together on Update. Subtasks, attachments and comments save as soon as they change. Relations stay on the full task page, which is at `/task/:uid/details`.
 - The description is Markdown, with Edit and Preview buttons; a written note opens in preview.
 - With a dropdown open, Escape or a click outside closes the dropdown; the panel stays open.
 
@@ -80,15 +80,16 @@ This document explains how tasks work in tududi from a user behavior perspective
 
 ### Priority Levels
 
-10. **Three priority levels:**
-    - **Low (0):** Default priority, no special urgency
-    - **Medium (1):** Moderate importance
-    - **High (2):** Urgent or critical task
+10. **Priority is set with three sliders:**
+    - Importance, urgency and meaningfulness, each from 1 to 5. The server computes a 0-100 score.
+    - The sliders are in the Priority card on the task page, in the side panel and in the expanded row (the score button, or Rate).
+    - A value is saved when the slider is released or moved with the arrow keys; × returns the dimension to "not rated".
+    - In auto mode the due date can raise urgency; in manual mode only your value counts.
 
-11. **Priority affects sorting:**
-    - In most views, tasks are sorted High → Medium → Low
-    - Priority is a visual indicator (colored flag icons)
-    - Does not affect task behavior, only display order
+11. **The old levels Low (0), Medium (1), High (2):**
+    - Can no longer be edited. For a rated task the server derives the level from the score: high from 60, medium from 40, low below (the thresholds in the priority settings).
+    - An unrated task keeps its level, but rows no longer show it.
+    - Views that sorted by the level still do; the all-tasks page sorts by the score.
 
 ### Due Dates
 
