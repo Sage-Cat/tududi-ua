@@ -21,6 +21,25 @@ describe('dueProjectService', () => {
     });
 
     describe('checkDueProjects', () => {
+        it('writes the notification in Ukrainian for a ua user', async () => {
+            await user.update({ language: 'ua' });
+            await Project.create({
+                name: 'Завдання',
+                user_id: user.id,
+                due_date_at: new Date(Date.now() - 25 * 60 * 60 * 1000),
+            });
+
+            await checkDueProjects();
+
+            const notification = await Notification.findOne({
+                where: { user_id: user.id },
+            });
+            expect(notification.title).toBe('Проєкт прострочений');
+            expect(notification.message).toBe(
+                'Термін проєкту «Завдання» був учора'
+            );
+        });
+
         it('should create an overdue notification for an active overdue project', async () => {
             const yesterday = new Date();
             yesterday.setDate(yesterday.getDate() - 1);

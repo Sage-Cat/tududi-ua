@@ -241,5 +241,44 @@ describe('Habits Routes', () => {
                 })
             ).toBe(0);
         });
+
+        it('writes the reminder in Ukrainian for a ua user', async () => {
+            await User.update({ language: 'ua' }, { where: { id: user.id } });
+            const habit = await create({
+                name: 'Розтяжка',
+                habit_reminder_time: '09:00',
+            });
+            await Task.update(
+                { created_at: new Date('2026-09-01T08:00:00Z') },
+                { where: { id: habit.id } }
+            );
+
+            await checkHabitReminders(new Date('2026-09-15T06:10:00Z'));
+
+            const note = await Notification.findOne({
+                where: { user_id: user.id, type: 'reminder' },
+            });
+            expect(note.title).toBe('Нагадування про звичку');
+            expect(note.message).toBe('Час для «Розтяжка».');
+        });
+
+        it('keeps the English reminder by default', async () => {
+            const habit = await create({
+                name: 'Stretch',
+                habit_reminder_time: '09:00',
+            });
+            await Task.update(
+                { created_at: new Date('2026-09-01T08:00:00Z') },
+                { where: { id: habit.id } }
+            );
+
+            await checkHabitReminders(new Date('2026-09-15T06:10:00Z'));
+
+            const note = await Notification.findOne({
+                where: { user_id: user.id, type: 'reminder' },
+            });
+            expect(note.title).toBe('Habit reminder');
+            expect(note.message).toBe('Time for "Stretch".');
+        });
     });
 });

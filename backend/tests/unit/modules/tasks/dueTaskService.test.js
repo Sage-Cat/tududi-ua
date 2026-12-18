@@ -19,6 +19,25 @@ describe('dueTaskService', () => {
     });
 
     describe('checkDueTasks', () => {
+        it('writes the notification in Ukrainian for a ua user', async () => {
+            await user.update({ language: 'ua' });
+            await Task.create({
+                name: 'Завдання',
+                user_id: user.id,
+                due_date: new Date(Date.now() - 25 * 60 * 60 * 1000),
+            });
+
+            await checkDueTasks();
+
+            const notification = await Notification.findOne({
+                where: { user_id: user.id },
+            });
+            expect(notification.title).toBe('Задача прострочена');
+            expect(notification.message).toBe(
+                'Термін задачі «Завдання» був учора'
+            );
+        });
+
         describe('notification deduplication', () => {
             it('should delete existing unread notification before creating a new one', async () => {
                 const tomorrow = new Date();

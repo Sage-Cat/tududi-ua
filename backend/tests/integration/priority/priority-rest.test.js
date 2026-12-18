@@ -7,6 +7,15 @@ const { createTestUser } = require('../../helpers/testUtils');
 
 const inDays = (days) => new Date(Date.now() + days * 86400000);
 
+// Audit entries are written once the response has been sent, so a test that
+// reads them right away can run ahead of the write.
+const waitForAudit = async (where, count) => {
+    for (let i = 0; i < 80; i++) {
+        if ((await AiAuditLog.count({ where })) >= count) return;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+};
+
 describe('Three-dimensional priority over REST', () => {
     let user, agent, aiToken, aiKey;
 
@@ -189,6 +198,7 @@ describe('Three-dimensional priority over REST', () => {
             });
             expect(done.status).toBe(200);
 
+            await waitForAudit({ user_id: user.id }, 2);
             const audit = await agent.get('/api/ai-audit');
             expect(audit.status).toBe(200);
             expect(
@@ -270,6 +280,7 @@ describe('Three-dimensional priority over REST', () => {
                 .delete(`/api/v1/task/${created.body.uid}`)
                 .set('Authorization', `Bearer ${aiToken}`);
             expect(del.status).toBe(403);
+            await waitForAudit({ user_id: user.id }, 2);
             const entries = await AiAuditLog.findAll({
                 where: { user_id: user.id },
                 order: [['id', 'ASC']],
@@ -295,6 +306,7 @@ describe('Three-dimensional priority over REST', () => {
             });
             expect(key.status).toBe(403);
 
+            await waitForAudit({ user_id: user.id, outcome: 'denied' }, 2);
             const denied = await AiAuditLog.findAll({
                 where: { user_id: user.id, outcome: 'denied' },
             });
