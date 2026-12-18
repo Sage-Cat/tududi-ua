@@ -1,3 +1,5 @@
+> 🇺🇦 **Український форк tududi.** Інтерфейс повністю перекладено українською; документація українською — у [README.uk.md](README.uk.md) і [docs/uk/](docs/uk/). Форк також додає тривимірний пріоритет задач, обмеження й журнал дій ШІ-агентів, огляди та статистику — див. [README.uk.md](README.uk.md#що-додає-цей-форк).
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="public/wide-logo-light.png">
