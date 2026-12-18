@@ -8,6 +8,7 @@ import {
     fetchPlanCandidates,
     saveDailyPlanItems,
 } from '../../../utils/dailyPlanService';
+import { fetchAgenda } from '../../../utils/agendaService';
 import {
     fetchCalendarEvents,
     fetchCalendarFeeds,
@@ -107,6 +108,15 @@ jest.mock('../../../utils/calendarFeedsService', () => ({
     fetchCalendarEvents: jest.fn(),
 }));
 
+jest.mock('../../../utils/agendaService', () => ({
+    fetchAgenda: jest.fn(),
+}));
+
+jest.mock('../../AnyHabit/TodayHabits', () => ({
+    __esModule: true,
+    default: () => <div data-testid="today-habits-mounted" />,
+}));
+
 const candidates = {
     in_progress: [],
     overdue: [{ uid: 'o1', name: 'Renew insurance', status: 0 }],
@@ -126,6 +136,73 @@ describe('TodayPage', () => {
             events: [],
             errors: [],
         });
+        (fetchAgenda as jest.Mock).mockRejectedValue(new Error('no agenda'));
+    });
+
+    it('keeps the plan progress to tasks when the overview lists habits and events', async () => {
+        (fetchAgenda as jest.Mock).mockResolvedValue({
+            date: '2026-09-24',
+            summary: {
+                tasks: {
+                    today: 2,
+                    overdue: 0,
+                    deadlines: 0,
+                    hard_deadlines: 0,
+                },
+                habits: {
+                    total: 5,
+                    done: 4,
+                    failed: 0,
+                    skipped: 0,
+                    open: 1,
+                    no_data: 0,
+                },
+                events: { total: 3, timed: 3, conflicts: 0, free_minutes: 60 },
+            },
+            tasks: [],
+            overdue: [],
+            deadlines: [],
+            events: [],
+            free_slots: [],
+            conflicts: [],
+            habits: [],
+            sources: {
+                anyhabit: { connected: false, status: 'not_connected' },
+                calendar: { enabled: true, status: 'ok', stale: [] },
+            },
+        });
+        (fetchDailyPlan as jest.Mock).mockResolvedValue({
+            date: '2026-09-24',
+            plan: {
+                uid: 'p',
+                date: '2026-09-24',
+                started_at: '2026-09-24T06:00:00Z',
+                items: [
+                    {
+                        task_uid: 't1',
+                        position: 0,
+                        start_minute: null,
+                        duration_minutes: 60,
+                        task: { uid: 't1', name: 'Write spec', status: 0 },
+                    },
+                    {
+                        task_uid: 't2',
+                        position: 1,
+                        start_minute: null,
+                        duration_minutes: 30,
+                        task: { uid: 't2', name: 'Pay invoice', status: 2 },
+                    },
+                ],
+            },
+        });
+
+        render(<TodayPage />);
+
+        expect(
+            await screen.findByTestId('agenda-summary-habits')
+        ).toHaveTextContent('Habits: 4 of 5 done');
+        // The plan counter still counts the plan's tasks and nothing else
+        expect(screen.getByText('1 of 2 done · 1h left')).toBeInTheDocument();
     });
 
     it('asks you to plan when today has no started plan', async () => {
