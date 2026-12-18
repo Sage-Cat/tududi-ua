@@ -8,6 +8,7 @@ const {
     assertSafeCalDavUrl,
 } = require('../caldav/services/safe-request');
 const { logError } = require('../../services/logService');
+const { testContent } = require('../notifications/messages');
 
 const TIMEOUT_MS = 10000;
 const MAX_TITLE_LENGTH = 120;
@@ -77,7 +78,13 @@ function publicConfig(user) {
 
 async function findUser(userId) {
     const user = await User.findByPk(userId, {
-        attributes: ['id', 'apprise_url', 'apprise_key', 'apprise_tags'],
+        attributes: [
+            'id',
+            'language',
+            'apprise_url',
+            'apprise_key',
+            'apprise_tags',
+        ],
     });
     if (!user) throw new NotFoundError('User not found');
     return user;
@@ -182,9 +189,10 @@ async function sendTest(userId) {
         );
     }
     try {
+        const { title, message } = testContent('apprise', user.language);
         await post(user, {
-            title: 'Test notification',
-            body: 'Apprise notifications are working.',
+            title,
+            body: message,
             type: 'info',
         });
     } catch (error) {

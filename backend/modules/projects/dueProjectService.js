@@ -7,6 +7,13 @@ const {
     reminderSources,
 } = require('../../utils/notificationPreferences');
 const telegramPoller = require('../telegram/telegramPoller');
+const {
+    overdueAge,
+    overdueContent,
+    dueSoonContent,
+    overdueHeader,
+    dueSoonHeader,
+} = require('../notifications/messages');
 
 async function checkDueProjects() {
     try {
@@ -31,6 +38,7 @@ async function checkDueProjects() {
                         'id',
                         'email',
                         'name',
+                        'language',
                         'notification_preferences',
                         'telegram_bot_token',
                         'telegram_chat_id',
@@ -138,7 +146,8 @@ async function checkDueProjects() {
                         project.name,
                         dueDate,
                         now,
-                        isOverdue
+                        isOverdue,
+                        user.language
                     );
 
                     const notification = await Notification.createNotification({
@@ -210,24 +219,19 @@ async function sendBatchedProjectTelegramMessage(
         const parts = [];
 
         if (overdueItems.length > 0) {
-            parts.push('🔴 Overdue Projects:');
+            parts.push(overdueHeader('project', user.language));
             for (const { project, dueDate } of overdueItems) {
                 const daysOverdue = Math.floor(
                     (now - dueDate) / (1000 * 60 * 60 * 24)
                 );
-                const age =
-                    daysOverdue === 0
-                        ? 'due today'
-                        : daysOverdue === 1
-                          ? 'due yesterday'
-                          : `due ${daysOverdue} days ago`;
+                const age = overdueAge(daysOverdue, user.language);
                 parts.push(`• ${project.name} (${age})`);
             }
         }
 
         if (dueSoonItems.length > 0) {
             if (parts.length > 0) parts.push('');
-            parts.push('⚠️ Projects Due Soon:');
+            parts.push(dueSoonHeader('project', user.language));
             for (const { project } of dueSoonItems) {
                 parts.push(`• ${project.name}`);
             }
@@ -254,36 +258,13 @@ async function sendBatchedProjectTelegramMessage(
     }
 }
 
-function generateNotificationContent(projectName, dueDate, now, isOverdue) {
+function generateNotificationContent(name, dueDate, now, isOverdue, language) {
     if (isOverdue) {
         const daysOverdue = Math.floor((now - dueDate) / (1000 * 60 * 60 * 24));
-        const title = 'Project is overdue';
-        let message;
-
-        if (daysOverdue === 0) {
-            message = `Your project "${projectName}" was due today`;
-        } else if (daysOverdue === 1) {
-            message = `Your project "${projectName}" was due yesterday`;
-        } else {
-            message = `Your project "${projectName}" was due ${daysOverdue} days ago`;
-        }
-
-        return { title, message };
-    } else {
-        const hoursUntilDue = Math.floor((dueDate - now) / (1000 * 60 * 60));
-        const title = 'Project due soon';
-        let message;
-
-        if (hoursUntilDue < 1) {
-            message = `Your project "${projectName}" is due in less than 1 hour`;
-        } else if (hoursUntilDue < 24) {
-            message = `Your project "${projectName}" is due in ${hoursUntilDue} hours`;
-        } else {
-            message = `Your project "${projectName}" is due tomorrow`;
-        }
-
-        return { title, message };
+        return overdueContent('project', name, daysOverdue, language);
     }
+    const hoursUntilDue = Math.floor((dueDate - now) / (1000 * 60 * 60));
+    return dueSoonContent('project', name, hoursUntilDue, language);
 }
 
 module.exports = {

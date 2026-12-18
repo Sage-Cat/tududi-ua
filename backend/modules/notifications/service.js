@@ -2,6 +2,7 @@
 
 const notificationsRepository = require('./repository');
 const { NotFoundError, ValidationError } = require('../../shared/errors');
+const { testContent } = require('./messages');
 
 class NotificationsService {
     async getAll(userId, options) {
@@ -67,11 +68,15 @@ class NotificationsService {
         const { User, Notification } = require('../../models');
 
         if (channel === 'inApp') {
+            const owner = await User.findByPk(userId, {
+                attributes: ['id', 'language'],
+            });
+            const { title, message } = testContent('inApp', owner?.language);
             await Notification.createNotification({
                 userId,
                 type: 'system',
-                title: 'Test notification',
-                message: 'In-app notifications are working.',
+                title,
+                message,
                 sources: [],
             });
             return { channel, delivered: true };
@@ -79,9 +84,13 @@ class NotificationsService {
 
         if (channel === 'push') {
             const pushService = require('../push/service');
+            const owner = await User.findByPk(userId, {
+                attributes: ['id', 'language'],
+            });
+            const { title, message } = testContent('push', owner?.language);
             const sent = await pushService.sendToUser(userId, {
-                title: 'Test notification',
-                body: 'Push notifications are working on this device.',
+                title,
+                body: message,
                 url: '/',
                 tag: 'test',
             });
@@ -100,6 +109,7 @@ class NotificationsService {
                     'id',
                     'name',
                     'surname',
+                    'language',
                     'telegram_bot_token',
                     'telegram_chat_id',
                 ],
@@ -108,8 +118,7 @@ class NotificationsService {
             const result = await telegramService.sendTelegramNotification(
                 user,
                 {
-                    title: 'Test notification',
-                    message: 'Telegram notifications are working.',
+                    ...testContent('telegram', user.language),
                     level: 'info',
                 }
             );

@@ -8,6 +8,7 @@ const {
     shouldSendTelegramNotification,
     reminderSources,
 } = require('../../utils/notificationPreferences');
+const { taskReminderContent } = require('../notifications/messages');
 
 // Sends each task reminder once, at or after its reminder_at time.
 async function checkTaskReminders(now = new Date()) {
@@ -28,6 +29,7 @@ async function checkTaskReminders(now = new Date()) {
                 model: User,
                 attributes: [
                     'id',
+                    'language',
                     'notification_preferences',
                     'telegram_bot_token',
                     'telegram_chat_id',
@@ -51,11 +53,16 @@ async function checkTaskReminders(now = new Date()) {
                 !!(user.telegram_bot_token && user.telegram_chat_id) &&
                 shouldSendTelegramNotification(user, 'task_reminder');
 
+            const { title, message } = taskReminderContent(
+                task.name,
+                user.language
+            );
+
             await Notification.createNotification({
                 userId: user.id,
                 type: 'reminder',
-                title: 'Task reminder',
-                message: `Reminder: "${task.name}"`,
+                title,
+                message,
                 sources: [
                     ...(telegram ? ['telegram'] : []),
                     ...reminderSources(user, 'task_reminder'),

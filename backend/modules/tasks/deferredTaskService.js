@@ -7,6 +7,10 @@ const {
     reminderSources,
 } = require('../../utils/notificationPreferences');
 const telegramPoller = require('../telegram/telegramPoller');
+const {
+    deferredContent,
+    deferredHeader,
+} = require('../notifications/messages');
 
 async function checkDeferredTasks() {
     try {
@@ -30,6 +34,7 @@ async function checkDeferredTasks() {
                         'id',
                         'email',
                         'name',
+                        'language',
                         'notification_preferences',
                         'telegram_bot_token',
                         'telegram_chat_id',
@@ -120,11 +125,16 @@ async function checkDeferredTasks() {
                         }
                     }
 
+                    const { title, message } = deferredContent(
+                        task.name,
+                        user.language
+                    );
+
                     const notification = await Notification.createNotification({
                         userId: task.user_id,
                         type: 'task_due_soon',
-                        title: 'Task is now active',
-                        message: `Your task "${task.name}" is now available to work on`,
+                        title,
+                        message,
                         sources: reminderSources(user, 'deferUntil'),
                         data: {
                             taskUid: task.uid,
@@ -170,7 +180,7 @@ async function checkDeferredTasks() {
 
 async function sendBatchedDeferredTelegramMessage(user, items) {
     try {
-        const lines = ['✅ Tasks Now Active:'];
+        const lines = [deferredHeader(user.language)];
         for (const { task } of items) {
             lines.push(`• ${task.name}`);
         }

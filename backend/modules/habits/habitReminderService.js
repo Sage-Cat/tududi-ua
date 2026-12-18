@@ -12,6 +12,7 @@ const {
     shouldSendTelegramNotification,
     reminderSources,
 } = require('../../utils/notificationPreferences');
+const { habitReminderContent } = require('../notifications/messages');
 
 // A reminder that was missed (server down, reminder set later in the day)
 // is only sent while it is still this fresh.
@@ -46,6 +47,7 @@ async function checkHabitReminders(now = new Date()) {
                 model: User,
                 attributes: [
                     'id',
+                    'language',
                     'timezone',
                     'first_day_of_week',
                     'notification_preferences',
@@ -92,14 +94,17 @@ async function checkHabitReminders(now = new Date()) {
             // Matches the other reminders: no in-app notification, no send.
             if (!inApp) continue;
 
-            const message = isQuit
-                ? `Keep it going: ${evaluation.currentStreak} clean so far for "${habit.name}".`
-                : `Time for "${habit.name}".`;
+            const { title, message } = habitReminderContent(
+                habit.name,
+                isQuit,
+                evaluation.currentStreak,
+                user.language
+            );
 
             await Notification.createNotification({
                 userId: user.id,
                 type: 'reminder',
-                title: isQuit ? 'Habit check' : 'Habit reminder',
+                title,
                 message,
                 sources: [
                     ...(telegram ? ['telegram'] : []),
