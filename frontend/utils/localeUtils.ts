@@ -108,7 +108,14 @@ export const getCountryFromTimezone = (timezone: string): string | null => {
  *
  * For example: language "en" + timezone "Europe/Athens" → "en-GR" → DD/MM format
  */
-export const resolveUserLocale = (preferredLanguage?: string): string => {
+// The app's own language codes are not all valid locales: Intl reads "ua"
+// as an unknown language and falls back to English.
+const APP_LANGUAGE_LOCALE: Record<string, string> = { ua: 'uk', jp: 'ja' };
+
+export const resolveUserLocale = (appLanguage?: string): string => {
+    const preferredLanguage = appLanguage
+        ? APP_LANGUAGE_LOCALE[appLanguage] || appLanguage
+        : appLanguage;
     const timezone = getUserTimezone();
     const country = getCountryFromTimezone(timezone);
 

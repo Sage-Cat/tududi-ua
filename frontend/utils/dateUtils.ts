@@ -3,6 +3,7 @@ import { toZonedTime } from 'date-fns-tz';
 import { enUS } from 'date-fns/locale/en-US';
 import { es } from 'date-fns/locale/es';
 import { el } from 'date-fns/locale/el';
+import { uk } from 'date-fns/locale/uk';
 import i18n from '../i18n';
 import {
     isTaskInProgress,
@@ -89,6 +90,7 @@ const localeMap: Record<string, Locale> = {
     en: enUS,
     es: es,
     el: el,
+    ua: uk,
 };
 
 /**
