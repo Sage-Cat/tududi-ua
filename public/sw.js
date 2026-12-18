@@ -1,7 +1,9 @@
 // v2: manifest.json gained a share_target member, and the static cache is
 // cache-first — existing installs need the stale copy evicted to pick it up
 // v3: push notifications
-const CACHE_VERSION = 'tududi-v3';
+// v4: translations are fetched from the network first; before, the first copy
+// of a language stayed in the cache and a corrected translation never arrived
+const CACHE_VERSION = 'tududi-v4';
 const API_CACHE = 'tududi-api-v1';
 const SYNC_QUEUE = 'tududi-sync-queue';
 
@@ -151,6 +153,13 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // Translation files keep their names from one release to the next, so
+    // the cached copy is only for offline use.
+    if (url.pathname.startsWith('/locales/')) {
+        event.respondWith(handleLocale(request));
+        return;
+    }
+
     event.respondWith(
         caches.match(request).then(
             (cached) =>
@@ -167,6 +176,21 @@ self.addEventListener('fetch', (event) => {
         )
     );
 });
+
+// ─── Translations: network-first, cached copy offline ────────────────────────
+
+async function handleLocale(request) {
+    const cache = await caches.open(CACHE_VERSION);
+    try {
+        const response = await fetch(request, { cache: 'no-cache' });
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+    } catch (error) {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        throw error;
+    }
+}
 
 // ─── API GET: network-first, stale cache fallback ────────────────────────────
 

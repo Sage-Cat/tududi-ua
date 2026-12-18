@@ -324,9 +324,12 @@ app.use(
 );
 
 // Static files. Webpack output is content-hashed, so the bundles can be
-// cached for a year; the shell (index.html) and the service worker must
-// always be revalidated or a deploy would never reach returning visitors.
+// cached for a year; the shell (index.html), the service worker and the
+// translations keep their names, so they must always be revalidated or a
+// deploy would never reach returning visitors.
 const NEVER_CACHE = new Set(['/index.html', '/sw.js', '/manifest.json']);
+const isNeverCached = (rel) =>
+    NEVER_CACHE.has(rel) || rel.startsWith('/locales/');
 if (serveFromDist) {
     app.use(
         express.static(path.join(__dirname, 'dist'), {
@@ -336,7 +339,7 @@ if (serveFromDist) {
             immutable: true,
             setHeaders: (res, filePath) => {
                 const rel = filePath.slice(path.join(__dirname, 'dist').length);
-                if (NEVER_CACHE.has(rel.replace(/\\/g, '/'))) {
+                if (isNeverCached(rel.replace(/\\/g, '/'))) {
                     res.setHeader('Cache-Control', 'no-cache');
                 }
             },
