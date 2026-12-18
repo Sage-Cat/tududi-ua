@@ -57,7 +57,7 @@ describe('Priority and planning over MCP', () => {
         const { result } = await rpc('tools/list', {});
         const byName = Object.fromEntries(result.tools.map((t) => [t.name, t]));
         expect(
-            Object.keys(byName).filter((n) => n.startsWith('delete_'))
+            Object.keys(byName).filter((n) => /^(delete|remove)_/.test(n))
         ).toEqual([]);
         expect(byName.get_daily_brief.annotations.readOnlyHint).toBe(true);
         expect(byName.list_tasks.annotations.readOnlyHint).toBe(true);

@@ -185,6 +185,20 @@ describe('priority changes by an AI client', () => {
         });
     });
 
+    it("sets a hard deadline only with the user's confirmation", () => {
+        expect(() =>
+            resolve({ actor: AI, task: null, body: { hard_deadline: true } })
+        ).toThrow(/user_confirmed/);
+        expect(
+            resolve({
+                actor: AI,
+                task: task(),
+                body: { hard_deadline: true },
+                userConfirmed: true,
+            })
+        ).toMatchObject({ hard_deadline: true });
+    });
+
     it('cannot move or remove a hard deadline', () => {
         const hard = task({ hard_deadline: true });
         expect(() =>

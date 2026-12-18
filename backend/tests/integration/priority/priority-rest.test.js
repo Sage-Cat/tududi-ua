@@ -369,6 +369,87 @@ describe('Three-dimensional priority over REST', () => {
             expect(userSkip.status).toBe(200);
         });
 
+        it('cannot delete through subtasks, schedule changes or public links', async () => {
+            const parent = await Task.create({
+                user_id: user.id,
+                name: 'Prepare conference talk',
+                status: 0,
+            });
+            const sub = await Task.create({
+                user_id: user.id,
+                name: 'Draft slides',
+                status: 0,
+                parent_task_id: parent.id,
+            });
+            const wipe = await ai('patch', `/task/${parent.uid}`).send({
+                subtasks: [],
+            });
+            expect(wipe.status).toBe(403);
+            expect(await Task.count({ where: { id: sub.id } })).toBe(1);
+
+            const template = await Task.create({
+                user_id: user.id,
+                name: 'Weekly report',
+                status: 0,
+                recurrence_type: 'weekly',
+                recurrence_interval: 1,
+                due_date: inDays(2),
+            });
+            const instance = await Task.create({
+                user_id: user.id,
+                name: 'Weekly report',
+                status: 0,
+                recurring_parent_id: template.id,
+                due_date: inDays(9),
+            });
+            const rename = await ai('patch', `/task/${template.uid}`).send({
+                name: 'Weekly status report',
+            });
+            expect(rename.status).toBe(403);
+            expect(await Task.count({ where: { id: instance.id } })).toBe(1);
+
+            await template.update({ hard_deadline: true });
+            await instance.update({ priority_locked: true });
+            for (const body of [
+                { update_parent_recurrence: true, recurrence_interval: 2 },
+                {
+                    update_parent_recurrence: true,
+                    recurrence_interval: 3,
+                    importance: 5,
+                },
+            ]) {
+                const res = await ai('patch', `/task/${instance.uid}`).send(
+                    body
+                );
+                expect(res.status).toBe(403);
+            }
+            await template.reload();
+            expect(template.recurrence_interval).toBe(1);
+
+            const share = await ai('post', '/note/anynote/public-share');
+            expect(share.status).toBe(403);
+
+            const userRename = await agent
+                .patch(`/api/task/${template.uid}`)
+                .send({ name: 'Weekly status report' });
+            expect(userRename.status).toBe(200);
+        });
+
+        it('sets a hard deadline only when the user confirmed it', async () => {
+            const plain = await ai('post', '/task').send({
+                name: 'Renew passport',
+                hard_deadline: true,
+            });
+            expect(plain.status).toBe(403);
+            const confirmed = await ai('post', '/task').send({
+                name: 'Renew passport',
+                hard_deadline: true,
+                user_confirmed: true,
+            });
+            expect(confirmed.status).toBe(201);
+            expect(confirmed.body.hard_deadline).toBe(true);
+        });
+
         it('keeps a confirmed change owned by the user', async () => {
             const created = await agent
                 .post('/api/task')
@@ -383,6 +464,17 @@ describe('Three-dimensional priority over REST', () => {
             });
             expect(again.status).toBe(403);
         });
+    });
+
+    it('answers malformed numbers and dates with 400', async () => {
+        for (const path of [
+            '/api/tasks?min_score=abc',
+            '/api/tasks?importance_min=high',
+            '/api/ai-audit?since=garbage',
+        ]) {
+            const res = await agent.get(path);
+            expect(res.status).toBe(400);
+        }
     });
 
     describe('planning and statistics', () => {
