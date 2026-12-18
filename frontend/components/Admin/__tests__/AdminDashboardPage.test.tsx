@@ -5,6 +5,7 @@ import '@testing-library/jest-dom';
 import AdminDashboardPage from '../AdminDashboardPage';
 
 jest.mock('react-i18next', () => ({
+    initReactI18next: { type: '3rdParty', init: () => undefined },
     useTranslation: () => ({
         t: (key: string, fallback?: any, vars?: any) => {
             const template = typeof fallback === 'string' ? fallback : key;

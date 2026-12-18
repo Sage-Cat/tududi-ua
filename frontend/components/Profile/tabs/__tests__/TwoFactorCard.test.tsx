@@ -5,6 +5,7 @@ import TwoFactorCard from '../TwoFactorCard';
 import * as mfaService from '../../../../utils/mfaService';
 
 jest.mock('react-i18next', () => ({
+    initReactI18next: { type: '3rdParty', init: () => undefined },
     useTranslation: () => ({
         t: (key: string, fallback?: any) =>
             typeof fallback === 'string'

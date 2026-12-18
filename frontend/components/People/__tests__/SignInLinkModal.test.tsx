@@ -8,6 +8,7 @@ import {
 } from '../../../utils/membersService';
 
 jest.mock('react-i18next', () => ({
+    initReactI18next: { type: '3rdParty', init: () => undefined },
     useTranslation: () => ({
         t: (key: string, fallback?: any, options?: any) => {
             const text = typeof fallback === 'string' ? fallback : key;

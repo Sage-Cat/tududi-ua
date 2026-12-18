@@ -15,6 +15,11 @@ jest.mock('react-i18next', () => ({
     }),
 }));
 
+jest.mock('../i18n', () => ({
+    __esModule: true,
+    default: { language: 'en' },
+}));
+
 jest.mock('../components/Shared/ToastContext', () => ({
     useToast: () => ({
         showSuccessToast: jest.fn(),

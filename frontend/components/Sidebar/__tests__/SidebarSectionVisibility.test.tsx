@@ -4,6 +4,13 @@ import '@testing-library/jest-dom';
 import Sidebar from '../../Sidebar';
 import { useStore } from '../../../store/useStore';
 
+jest.mock('react-i18next', () => ({
+    useTranslation: () => ({
+        t: (key: string, fallback?: string) => fallback ?? key,
+    }),
+    initReactI18next: { type: '3rdParty', init: () => undefined },
+}));
+
 jest.mock('react-router-dom', () => ({
     Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
     useNavigate: () => jest.fn(),

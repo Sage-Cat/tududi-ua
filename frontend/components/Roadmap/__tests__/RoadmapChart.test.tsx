@@ -18,6 +18,11 @@ jest.mock('react-i18next', () => ({
     }),
 }));
 
+jest.mock('../../../i18n', () => ({
+    __esModule: true,
+    default: { language: 'en' },
+}));
+
 jest.mock('../../Task/TaskModal', () => ({
     __esModule: true,
     default: ({ task }: any) => <div>panel for {task.name}</div>,

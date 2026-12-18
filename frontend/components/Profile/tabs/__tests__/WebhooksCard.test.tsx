@@ -10,6 +10,10 @@ import {
 } from '../../../../utils/webhooksService';
 import { useTrialLock } from '../../../../hooks/useTrialStatus';
 
+jest.mock('../../../../utils/dateUtils', () => ({
+    getIntlLocale: () => 'en-US',
+}));
+
 jest.mock('../../../../utils/webhooksService', () => ({
     ...jest.requireActual('../../../../utils/webhooksService'),
     listWebhooks: jest.fn(),

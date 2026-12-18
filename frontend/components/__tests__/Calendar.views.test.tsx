@@ -4,6 +4,18 @@ import '@testing-library/jest-dom';
 import CalendarDayView from '../Calendar/CalendarDayView';
 import CalendarWeekView from '../Calendar/CalendarWeekView';
 
+jest.mock('react-i18next', () => ({
+    useTranslation: () => ({
+        t: (_key: string, fallback: string) => fallback,
+        i18n: { language: 'en' },
+    }),
+}));
+
+jest.mock('../../i18n', () => ({
+    __esModule: true,
+    default: { language: 'en' },
+}));
+
 jest.mock('../../utils/profileService', () => ({
     getFirstDayOfWeek: jest.fn().mockResolvedValue(1),
     getLocaleFirstDayOfWeek: jest.fn().mockReturnValue(1),

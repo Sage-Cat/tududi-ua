@@ -19,6 +19,11 @@ jest.mock('react-i18next', () => ({
     }),
 }));
 
+jest.mock('../../../i18n', () => ({
+    __esModule: true,
+    default: { language: 'en' },
+}));
+
 jest.mock('react-router-dom', () => ({
     Link: ({ children, to }: any) => <a href={to}>{children}</a>,
     useNavigate: () => jest.fn(),

@@ -8,6 +8,7 @@ import TrialLockNotice from '../TrialLockNotice';
 import { fetchBillingStatus } from '../../../utils/billingService';
 
 jest.mock('react-i18next', () => ({
+    initReactI18next: { type: '3rdParty', init: () => undefined },
     useTranslation: () => ({
         t: (key: string, opts?: any) =>
             typeof opts === 'string'
