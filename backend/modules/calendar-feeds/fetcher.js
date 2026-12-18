@@ -91,7 +91,10 @@ function describeFetchError(err) {
 
 // Fetches an iCal feed server-side. Every hop is checked against the SSRF
 // guard, since the URL is user-supplied and redirects can point anywhere.
-async function fetchFeed(url) {
+// With the ETag / Last-Modified of the copy already held the request is
+// conditional: a 304 answers { notModified: true } and no body is read.
+// Resolves to { text, etag, lastModified, notModified }.
+async function fetchFeed(url, validators = {}) {
     let currentUrl = normalizeFeedUrl(url);
 
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
@@ -111,6 +114,12 @@ async function fetchFeed(url) {
                 headers: {
                     Accept: 'text/calendar, text/plain;q=0.9, */*;q=0.1',
                     'User-Agent': 'tududi-calendar-feed',
+                    ...(validators.etag
+                        ? { 'If-None-Match': validators.etag }
+                        : {}),
+                    ...(validators.lastModified
+                        ? { 'If-Modified-Since': validators.lastModified }
+                        : {}),
                 },
             });
         } catch (err) {
@@ -126,6 +135,15 @@ async function fetchFeed(url) {
             continue;
         }
 
+        if (response.status === 304) {
+            return {
+                text: null,
+                etag: validators.etag || null,
+                lastModified: validators.lastModified || null,
+                notModified: true,
+            };
+        }
+
         if (response.status < 200 || response.status >= 300) {
             throw new FeedFetchError(
                 `The calendar answered with HTTP ${response.status}`
@@ -136,7 +154,18 @@ async function fetchFeed(url) {
         if (!text.includes('BEGIN:VCALENDAR')) {
             throw new FeedFetchError('That address did not return a calendar');
         }
-        return text;
+        const header = (name) => {
+            const value = response.headers?.[name];
+            return typeof value === 'string' && value
+                ? value.slice(0, 255)
+                : null;
+        };
+        return {
+            text,
+            etag: header('etag'),
+            lastModified: header('last-modified'),
+            notModified: false,
+        };
     }
 
     throw new FeedFetchError('The calendar redirected too many times');

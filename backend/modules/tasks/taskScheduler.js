@@ -41,6 +41,7 @@ const getCronExpression = (frequency) => {
         priority_refresh: '7 * * * *',
         anyhabit_outbox: '* * * * *',
         anyhabit_sync: '*/5 * * * *',
+        calendar_feeds: '*/20 * * * *',
     };
     return expressions[frequency];
 };
@@ -81,6 +82,10 @@ const runJob = async (frequency) => {
         await require('../anyhabit/outbox').processAllDue();
     } else if (frequency === 'anyhabit_sync') {
         await require('../anyhabit/service').syncAll();
+    } else if (frequency === 'calendar_feeds') {
+        // Keep the stored copy of every calendar feed current.
+        const calendarFeedsService = require('../calendar-feeds/service');
+        await calendarFeedsService.refreshAll();
     } else {
         await processSummariesForFrequency(frequency);
     }
@@ -115,6 +120,7 @@ const createJobEntries = () => {
         'priority_refresh',
         'anyhabit_outbox',
         'anyhabit_sync',
+        'calendar_feeds',
     ];
 
     return frequencies.map((frequency) => {

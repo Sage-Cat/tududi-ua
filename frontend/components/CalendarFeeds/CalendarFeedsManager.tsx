@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TrashIcon } from '@heroicons/react/24/outline';
+import { ArrowPathIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { useToast } from '../Shared/ToastContext';
 import ConfirmDialog from '../Shared/ConfirmDialog';
 import ColorPicker from '../Shared/ColorPicker';
@@ -8,6 +8,7 @@ import {
     CalendarFeed,
     createCalendarFeed,
     deleteCalendarFeed,
+    refreshCalendarFeed,
     updateCalendarFeed,
 } from '../../utils/calendarFeedsService';
 import { getIntlLocale } from '../../utils/dateUtils';
@@ -115,6 +116,22 @@ const CalendarFeedsManager: React.FC<CalendarFeedsManagerProps> = ({
         }
     };
 
+    const handleRefresh = async (feed: CalendarFeed) => {
+        try {
+            const updated = await refreshCalendarFeed(feed.uid);
+            onFeedsChange((current) =>
+                current.map((f) => (f.uid === feed.uid ? updated : f))
+            );
+        } catch {
+            showErrorToast(
+                t(
+                    'profile.calendars.refreshError',
+                    'Could not refresh that calendar'
+                )
+            );
+        }
+    };
+
     return (
         <>
             <div className="mb-8 space-y-3">
@@ -145,24 +162,75 @@ const CalendarFeedsManager: React.FC<CalendarFeedsManagerProps> = ({
                                 {feed.name}
                             </span>
                             <span className="text-xs text-gray-500 dark:text-gray-400">
-                                {feed.url_host}
+                                {feed.url_host} ·{' '}
+                                {t(
+                                    'profile.calendars.readOnly',
+                                    'read-only (Tududi never changes it)'
+                                )}
+                            </span>
+                            <span
+                                className={`text-xs ${
+                                    feed.status === 'error' ||
+                                    feed.status === 'stale'
+                                        ? 'text-amber-700 dark:text-amber-400'
+                                        : 'text-gray-500 dark:text-gray-400'
+                                }`}
+                                data-testid="calendar-feed-status"
+                            >
                                 {feed.last_error
-                                    ? ` · ${feed.last_error}`
-                                    : feed.last_fetched_at
-                                      ? ` · ${t(
-                                            'profile.calendars.lastSync',
-                                            'updated {{time}}',
-                                            {
-                                                time: new Date(
-                                                    feed.last_fetched_at
-                                                ).toLocaleString(
-                                                    getIntlLocale()
-                                                ),
-                                            }
-                                        )}`
+                                    ? `${feed.last_error}. ${t(
+                                          'profile.calendars.showingCopy',
+                                          'Showing the last copy.'
+                                      )} `
+                                    : feed.status === 'stale'
+                                      ? `${t(
+                                            'profile.calendars.stale',
+                                            'The copy is old.'
+                                        )} `
                                       : ''}
+                                {feed.last_fetched_at
+                                    ? t(
+                                          'profile.calendars.lastSync',
+                                          'updated {{time}}',
+                                          {
+                                              time: new Date(
+                                                  feed.last_fetched_at
+                                              ).toLocaleString(getIntlLocale()),
+                                          }
+                                      )
+                                    : t(
+                                          'profile.calendars.neverFetched',
+                                          'not fetched yet'
+                                      )}
+                                {feed.last_changed_at
+                                    ? ` · ${t(
+                                          'profile.calendars.lastChanged',
+                                          'changed {{time}}',
+                                          {
+                                              time: new Date(
+                                                  feed.last_changed_at
+                                              ).toLocaleString(getIntlLocale()),
+                                          }
+                                      )}`
+                                    : ''}
                             </span>
                         </div>
+                        <button
+                            type="button"
+                            onClick={() => void handleRefresh(feed)}
+                            aria-label={t(
+                                'profile.calendars.refresh',
+                                'Refresh {{name}} now',
+                                { name: feed.name }
+                            )}
+                            title={t(
+                                'profile.calendars.refreshShort',
+                                'Refresh now'
+                            )}
+                            className="flex h-9 w-9 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        >
+                            <ArrowPathIcon className="h-4 w-4" />
+                        </button>
                         <button
                             type="button"
                             role="switch"
@@ -268,7 +336,7 @@ const CalendarFeedsManager: React.FC<CalendarFeedsManagerProps> = ({
                     >
                         {t(
                             'profile.calendars.googleHelp',
-                            'In Google Calendar: Settings → your calendar → Integrate calendar → "Secret address in iCal format". Apple Calendar and Outlook have similar links. Anyone with this address can read the calendar, so tududi stores it encrypted.'
+                            'In Google Calendar: Settings → your calendar → Integrate calendar → "Secret address in iCal format". In Proton Calendar: Settings → All settings → Calendars → pick the calendar → Share with anyone → Create link → Full view → Copy link (Proton refreshes it up to 8 hours late). Anyone with this address can read the calendar, so tududi stores it encrypted.'
                         )}
                     </p>
                 </div>

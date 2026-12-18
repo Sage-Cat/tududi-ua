@@ -57,7 +57,9 @@ function serializeError(err) {
 function stripQuery(url) {
     if (typeof url !== 'string') return url;
     const queryStart = url.indexOf('?');
-    return queryStart === -1 ? url : url.slice(0, queryStart);
+    const path = queryStart === -1 ? url : url.slice(0, queryStart);
+    // The task feed address is itself a secret.
+    return path.replace(/^(\/ics\/tasks\/)[^/]+\/?$/i, '$1[redacted]');
 }
 
 function buildLogger({ destination, logLevel = level } = {}) {

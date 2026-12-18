@@ -43,6 +43,19 @@ const calendarFeedsController = {
         }
     },
 
+    async refresh(req, res, next) {
+        try {
+            const user = requireUser(req);
+            const feed = await calendarFeedsService.refreshOne(
+                user.id,
+                req.params.uid
+            );
+            res.json({ feed });
+        } catch (err) {
+            next(err);
+        }
+    },
+
     async remove(req, res, next) {
         try {
             const user = requireUser(req);

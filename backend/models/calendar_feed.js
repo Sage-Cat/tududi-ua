@@ -48,6 +48,32 @@ module.exports = (sequelize) => {
                 type: DataTypes.TEXT,
                 allowNull: true,
             },
+            // The last good copy of the feed (trimmed ICS), so events stay
+            // visible while the source is down.
+            snapshot_ics: {
+                type: DataTypes.TEXT,
+                allowNull: true,
+            },
+            etag: {
+                type: DataTypes.STRING(255),
+                allowNull: true,
+            },
+            last_modified_header: {
+                type: DataTypes.STRING(255),
+                allowNull: true,
+            },
+            content_hash: {
+                type: DataTypes.STRING(64),
+                allowNull: true,
+            },
+            last_attempt_at: {
+                type: DataTypes.DATE,
+                allowNull: true,
+            },
+            last_changed_at: {
+                type: DataTypes.DATE,
+                allowNull: true,
+            },
             show_on_calendar: {
                 type: DataTypes.BOOLEAN,
                 allowNull: false,

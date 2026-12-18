@@ -1,6 +1,7 @@
 import React from 'react';
 import { format, addHours, isToday } from 'date-fns';
 import { useTranslation } from 'react-i18next';
+import CalendarConflicts from './CalendarConflicts';
 import { getCurrentLocale, getIntlLocale } from '../../utils/dateUtils';
 
 interface CalendarEvent {
@@ -108,6 +109,10 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                         year: 'numeric',
                     })}
                 </div>
+            </div>
+
+            <div className="px-4 pt-2 empty:hidden">
+                <CalendarConflicts date={format(currentDate, 'yyyy-MM-dd')} />
             </div>
 
             {/* All-day events */}

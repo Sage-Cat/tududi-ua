@@ -8,6 +8,7 @@ router.get('/calendar-feeds', calendarFeedsController.list);
 router.get('/calendar-feeds/events', calendarFeedsController.events);
 router.post('/calendar-feeds', calendarFeedsController.create);
 router.patch('/calendar-feeds/:uid', calendarFeedsController.update);
+router.post('/calendar-feeds/:uid/refresh', calendarFeedsController.refresh);
 router.delete('/calendar-feeds/:uid', calendarFeedsController.remove);
 
 module.exports = router;

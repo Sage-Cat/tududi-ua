@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CalendarDaysIcon } from '@heroicons/react/24/outline';
 import { useToast } from '../../Shared/ToastContext';
 import CalendarFeedsManager from '../../CalendarFeeds/CalendarFeedsManager';
+import TaskFeedSettings from '../../CalendarFeeds/TaskFeedSettings';
 import {
     CalendarFeed,
     fetchCalendarFeeds,
@@ -52,6 +53,8 @@ const CalendarFeedsTab: React.FC<CalendarFeedsTabProps> = ({ isActive }) => {
                 loading={loading}
                 onFeedsChange={(update) => setFeeds(update)}
             />
+
+            <TaskFeedSettings />
         </div>
     );
 };

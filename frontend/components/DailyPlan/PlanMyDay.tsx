@@ -59,6 +59,7 @@ import {
 import PlanTips from './PlanTips';
 import { buildTips, rescheduleMissed } from './tips';
 import CandidateList, { CandidateFilter } from './CandidateList';
+import CalendarConflicts from '../Calendar/CalendarConflicts';
 import DayTimeline, { PX_PER_MINUTE } from './DayTimeline';
 import PlanList from './PlanList';
 import { useAiAllowed, useTrialLock } from '../../hooks/useTrialStatus';
@@ -1265,6 +1266,15 @@ const PlanMyDay: React.FC = () => {
                                         onPlace={(tip) =>
                                             addTask(tip.task, tip.start)
                                         }
+                                    />
+                                </div>
+                            )}
+
+                            {date && (
+                                <div className="mb-2 empty:hidden">
+                                    <CalendarConflicts
+                                        date={date}
+                                        refreshKey={items}
                                     />
                                 </div>
                             )}

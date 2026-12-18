@@ -23,6 +23,7 @@ const AI_WRITABLE_PREFIXES = [
     '/tags',
     '/views',
     '/daily-plan',
+    '/calendar/schedule',
     '/priority',
     '/planning',
     '/mcp',

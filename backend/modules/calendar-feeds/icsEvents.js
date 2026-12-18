@@ -10,6 +10,8 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 // the exact, zone-aware check.
 const WINDOW_PAD_DAYS = 3;
 
+const OWN_FEED_UID = /^tududi-task-.*@tududi$/i;
+
 const PROPERTY_NAME = /^([A-Za-z-]+)[;:]/;
 
 // The date part of a DTSTART/DTEND line as a day count, or null when it
@@ -82,6 +84,9 @@ function parseCalendar(text) {
     for (const vevent of root.getAllSubcomponents('vevent')) {
         const event = new ICAL.Event(vevent);
         if (!event.uid) continue;
+        // Tududi's own task feed, imported back: it would count the same
+        // time twice and clash with the tasks it came from.
+        if (OWN_FEED_UID.test(event.uid)) continue;
         if (event.isRecurrenceException()) {
             exceptions.push(event);
         } else {
@@ -386,12 +391,14 @@ function eventsForRange(events, startDate, endDate, userTimezone) {
         );
         let next;
         let count = 0;
+        const emitted = new Set();
         while ((next = iterator.next()) && count++ < MAX_ITERATIONS) {
             const day = timeDayNumber(next);
             if (day > lastDay) break;
             if (canSkipOld && day <= lastStartToSkip) continue;
 
             const details = event.getOccurrenceDetails(next);
+            if (details.item !== event) emitted.add(details.item);
             results.push(
                 ...occurrencesByDay(
                     details.item,
@@ -404,6 +411,30 @@ function eventsForRange(events, startDate, endDate, userTimezone) {
                         : details.item.component
                               .getFirstProperty('dtstart')
                               ?.getParameter('tzid')
+                )
+            );
+        }
+
+        // An instance moved from after the window into it is reached by no
+        // step of the loop above, which stops at the window's end.
+        for (const exception of Object.values(event.exceptions)) {
+            if (emitted.has(exception)) continue;
+            if (
+                timeDayNumber(exception.endDate) < firstDay ||
+                timeDayNumber(exception.startDate) > lastDay
+            ) {
+                continue;
+            }
+            results.push(
+                ...occurrencesByDay(
+                    exception,
+                    exception.startDate,
+                    exception.endDate,
+                    dayBounds,
+                    userTimezone,
+                    exception.component
+                        .getFirstProperty('dtstart')
+                        ?.getParameter('tzid')
                 )
             );
         }

@@ -44,6 +44,7 @@ const {
     AnyHabitOutbox,
     AnyHabitHabit,
     AnyHabitConnection,
+    CalendarTaskFeed,
     DailyPlan,
     DailyPlanItem,
     Person,
@@ -353,6 +354,7 @@ async function eraseUserAccount(userId, { beforeErase } = {}) {
         await AnyHabitOutbox.destroy(byUser);
         await AnyHabitHabit.destroy(byUser);
         await AnyHabitConnection.destroy(byUser);
+        await CalendarTaskFeed.destroy(byUser);
 
         const calendars = await CalDAVCalendar.findAll({
             where: { user_id: userId },

@@ -50,6 +50,7 @@ const AnyHabitConnection = require('./anyhabit_connection')(sequelize);
 const AnyHabitHabit = require('./anyhabit_habit')(sequelize);
 const AnyHabitOutbox = require('./anyhabit_outbox')(sequelize);
 const AnyHabitWebhookEvent = require('./anyhabit_webhook_event')(sequelize);
+const CalendarTaskFeed = require('./calendar_task_feed')(sequelize);
 const DailyPlan = require('./daily_plan')(sequelize);
 const DailyPlanItem = require('./daily_plan_item')(sequelize);
 const Goal = require('./goal')(sequelize);
@@ -409,6 +410,11 @@ Task.hasMany(DailyPlanItem, { foreignKey: 'task_id', as: 'DailyPlanItems' });
 DailyPlanItem.belongsTo(Task, { foreignKey: 'task_id', as: 'Task' });
 User.hasMany(CalendarFeed, { foreignKey: 'user_id', as: 'CalendarFeeds' });
 CalendarFeed.belongsTo(User, { foreignKey: 'user_id', as: 'User' });
+User.hasOne(CalendarTaskFeed, {
+    foreignKey: 'user_id',
+    as: 'CalendarTaskFeed',
+});
+CalendarTaskFeed.belongsTo(User, { foreignKey: 'user_id', as: 'User' });
 
 // AnyHabit integration
 User.hasOne(AnyHabitConnection, {
@@ -732,6 +738,7 @@ module.exports = {
     AnyHabitHabit,
     AnyHabitOutbox,
     AnyHabitWebhookEvent,
+    CalendarTaskFeed,
     DailyPlan,
     DailyPlanItem,
     Person,

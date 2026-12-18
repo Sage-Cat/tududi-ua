@@ -11,8 +11,16 @@ export interface CalendarFeed {
     url_host: string;
     color: string | null;
     last_fetched_at: string | null;
+    last_attempt_at?: string | null;
+    last_changed_at?: string | null;
     last_error: string | null;
     show_on_calendar: boolean;
+    has_snapshot?: boolean;
+    // ok: fresh. error: last fetch failed (last good copy still shown).
+    // stale: old copy, no error. pending: never fetched.
+    status?: 'ok' | 'error' | 'stale' | 'pending';
+    // Calendars are read from a link; Tududi never writes to them.
+    mode?: 'read_only' | 'two_way';
 }
 
 export interface CalendarEvent {
@@ -93,6 +101,22 @@ export const updateCalendarFeed = async (
         }
     );
     await handleAuthResponse(response, 'Could not update that calendar.');
+    const body = await response.json();
+    return body.feed;
+};
+
+export const refreshCalendarFeed = async (
+    uid: string
+): Promise<CalendarFeed> => {
+    const response = await fetch(
+        getApiPath(`calendar-feeds/${encodeURIComponent(uid)}/refresh`),
+        {
+            method: 'POST',
+            credentials: 'include',
+            headers: await getPostHeadersWithCsrf(),
+        }
+    );
+    await handleAuthResponse(response, 'Could not refresh that calendar.');
     const body = await response.json();
     return body.feed;
 };

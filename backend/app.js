@@ -437,6 +437,7 @@ const goalsModule = require('./modules/goals');
 const dailyPlanModule = require('./modules/daily-plan');
 const onboardingModule = require('./modules/onboarding');
 const calendarFeedsModule = require('./modules/calendar-feeds');
+const calendarModule = require('./modules/calendar');
 const authModule = require('./modules/auth');
 const backupModule = require('./modules/backup');
 const featureFlagsModule = require('./modules/feature-flags');
@@ -608,6 +609,7 @@ const registerApiRoutes = (basePath) => {
     app.use(basePath, onboardingModule.routes);
     app.use(basePath, calendarFeedsModule.routes);
     app.use(basePath, anyhabitModule.routes);
+    app.use(basePath, calendarModule.routes);
     app.use(basePath, notesModule.routes);
     app.use(basePath, tagsModule.routes);
     app.use(basePath, usersModule.routes);
@@ -651,6 +653,10 @@ if (API_VERSION && API_BASE_PATH !== '/api') {
     routeBases.add(API_BASE_PATH);
 }
 routeBases.forEach(registerApiRoutes);
+
+// The task feed address is its own secret, so it sits outside /api and
+// outside sign-in: a calendar app polls it with no session.
+app.use('/ics', calendarModule.publicRoutes);
 
 // SPA fallback
 app.get('*', (req, res) => {
