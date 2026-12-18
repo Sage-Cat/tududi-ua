@@ -5,6 +5,7 @@ const { Task, User } = require('../../models');
 const {
     computePriority,
     isDimension,
+    legacyPriorityFor,
     URGENCY_MODES,
 } = require('./core/scoring');
 const { getSettings } = require('./settings');
@@ -285,23 +286,29 @@ const DERIVED_ATTRIBUTES = [
     'priority_score',
 ];
 
-// Stores the derived urgency and score without touching updated_at, events
-// or webhooks: they follow from the other fields and the clock.
+// Stores the derived urgency, score and the old low/medium/high priority
+// that matches the score, without touching updated_at, events or webhooks:
+// they follow from the other fields and the clock.
 async function writeDerived(tasks, settings, now = new Date()) {
     let updated = 0;
     for (const task of tasks) {
         const result = computePriority(task, settings, now);
+        const legacy = legacyPriorityFor(result.score, settings);
         if (
             result.urgency_effective !== task.urgency_effective ||
-            result.score !== task.priority_score
+            result.score !== task.priority_score ||
+            (legacy !== null && legacy !== task.priority)
         ) {
-            await Task.update(
-                {
-                    urgency_effective: result.urgency_effective,
-                    priority_score: result.score,
-                },
-                { where: { id: task.id }, silent: true, hooks: false }
-            );
+            const derived = {
+                urgency_effective: result.urgency_effective,
+                priority_score: result.score,
+            };
+            if (legacy !== null) derived.priority = legacy;
+            await Task.update(derived, {
+                where: { id: task.id },
+                silent: true,
+                hooks: false,
+            });
             updated++;
         }
     }

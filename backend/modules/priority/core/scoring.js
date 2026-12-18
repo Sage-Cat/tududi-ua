@@ -212,6 +212,16 @@ function bandFor(score, settings) {
     return 'low';
 }
 
+// The old low/medium/high priority (0/1/2) that matches a score, so the
+// lists, sorts and clients that still read it agree with the rating. An
+// unrated task (no score) keeps whatever it had.
+const LEGACY_PRIORITY = { critical: 2, high: 2, medium: 1, low: 0 };
+
+function legacyPriorityFor(score, settings) {
+    const band = bandFor(score, settings);
+    return band === 'unrated' ? null : LEGACY_PRIORITY[band];
+}
+
 const hasUrgentTag = (task) =>
     (task.Tags || task.tags || []).some(
         (tag) => String(tag.name || '').toLowerCase() === 'urgent'
@@ -357,5 +367,6 @@ module.exports = {
     computeAutoUrgency,
     computePriority,
     bandFor,
+    legacyPriorityFor,
     eisenhowerQuadrant,
 };
