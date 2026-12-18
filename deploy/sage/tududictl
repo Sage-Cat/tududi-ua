@@ -149,8 +149,14 @@ cmd_restore_check() {
 }
 
 # Creates the areas, projects and saved views (no tasks); idempotent.
+# The areas and projects come from the private structure.json in the config
+# directory, or the example next to this script.
 cmd_seed() {
-    compose exec -T tududi sh -c 'cat > /tmp/seed-structure.js && node /tmp/seed-structure.js; rc=$?; rm -f /tmp/seed-structure.js; exit $rc' \
+    local structure=$TUDUDI_CONFIG_DIR/structure.json
+    [ -f "$structure" ] || structure=$HERE/structure.example.json
+    python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$structure" \
+        || die "not valid JSON: $structure"
+    compose exec -T -e SEED_STRUCTURE="$(cat "$structure")" tududi sh -c 'cat > /tmp/seed-structure.js && node /tmp/seed-structure.js; rc=$?; rm -f /tmp/seed-structure.js; exit $rc' \
         < "$HERE/scripts/seed-structure.js" | sed -n 's/^SEED://p'
 }
 

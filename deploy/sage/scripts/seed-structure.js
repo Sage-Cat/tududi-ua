@@ -8,34 +8,30 @@
 
 const { User, Area, Project, View } = require('/app/backend/models');
 
-const STRUCTURE = {
-    Professional: ['prplMesh', 'Career', 'DefTech'],
-    Academic: ['PhD', 'Publications', 'Teaching', 'University Administration'],
-    'Personal Projects': ['AI Tools', 'Home Server', 'PET Projects'],
-    Health: ['Medical', 'Nutrition', 'Physical Activity'],
-    'Finance & Legal': ['Income', 'Expenses', 'Investments', 'Documents'],
-    'Personal Life': ['Family', 'Relationships', 'Home'],
-    'Personal Growth': ['Education', 'Skills', 'Long-term Goals'],
-};
+// Areas are the ongoing directions; only work with an end is a project.
+// The real structure is private: tududictl passes it from
+// $TUDUDI_CONFIG_DIR/structure.json, or the example in the repository.
+const STRUCTURE = JSON.parse(process.env.SEED_STRUCTURE || '{}');
 
 // Inbox, Today, Upcoming and the Eisenhower board are built in.
 const VIEWS = [
-    { name: 'Overdue', filters: ['Task'], extras: ['overdue'], is_pinned: true },
-    { name: 'Waiting', filters: ['Task'], task_status: 'waiting', is_pinned: true },
+    { name: 'Прострочені', filters: ['Task'], extras: ['overdue'], is_pinned: true },
+    { name: 'Очікування', filters: ['Task'], task_status: 'waiting', is_pinned: true },
     {
-        name: 'Backlog',
+        name: 'Відкладені',
         filters: ['Task'],
         task_status: 'not_started',
         extras: ['no_due_date', 'not_deferred'],
         is_pinned: true,
     },
-    { name: 'Completed', filters: ['Task'], task_status: 'done', is_pinned: true },
+    { name: 'Виконані', filters: ['Task'], task_status: 'done', is_pinned: true },
 ];
 
 async function main() {
     const email = process.env.TUDUDI_USER_EMAIL;
     const user = email && (await User.findOne({ where: { email } }));
     if (!user) throw new Error('No user for TUDUDI_USER_EMAIL');
+    if (!Object.keys(STRUCTURE).length) throw new Error('No areas in SEED_STRUCTURE');
     const created = { areas: 0, projects: 0, views: 0, timezone: null };
     if (process.env.TZ && (!user.timezone || user.timezone === 'UTC')) {
         await user.update({ timezone: process.env.TZ });
