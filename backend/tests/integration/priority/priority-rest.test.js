@@ -80,6 +80,38 @@ describe('Three-dimensional priority over REST', () => {
         expect(explained.body.explanation.length).toBeGreaterThan(0);
     });
 
+    it('keeps the old low/medium/high priority in step with the score', async () => {
+        const created = await agent.post('/api/task').send({
+            name: 'Renew the passport',
+            priority: 0,
+            importance: 5,
+            urgency: 2,
+            meaningfulness: 5,
+            urgency_mode: 'manual',
+        });
+        expect(created.status).toBe(201);
+        expect(created.body.priority_score).toBe(85);
+        expect(created.body.priority).toBe(2);
+
+        const medium = await agent
+            .patch(`/api/task/${created.body.uid}`)
+            .send({ importance: 3, urgency: 2, meaningfulness: 2 });
+        expect(medium.body.priority_score).toBe(48);
+        expect(medium.body.priority).toBe(1);
+
+        const low = await agent
+            .patch(`/api/task/${created.body.uid}`)
+            .send({ importance: 1, urgency: 1, meaningfulness: 1 });
+        expect(low.body.priority_score).toBe(20);
+        expect(low.body.priority).toBe(0);
+
+        const unrated = await agent
+            .post('/api/task')
+            .send({ name: 'Call the bank', priority: 1 });
+        expect(unrated.body.priority_score).toBeNull();
+        expect(unrated.body.priority).toBe(1);
+    });
+
     it('rejects values outside the scale', async () => {
         const res = await agent
             .post('/api/task')
@@ -211,6 +243,21 @@ describe('Three-dimensional priority over REST', () => {
             );
         });
 
+        it('rates an unrated task, and the old priority follows', async () => {
+            const task = await Task.create({
+                user_id: user.id,
+                name: 'Book the dentist',
+                priority: 0,
+            });
+            const rated = await ai('patch', `/task/${task.uid}`).send({
+                importance: 5,
+                meaningfulness: 5,
+            });
+            expect(rated.status).toBe(200);
+            expect(rated.body.priority_score).toBe(75);
+            expect(rated.body.priority).toBe(2);
+        });
+
         it('cannot override what the user set, a lock or a hard deadline', async () => {
             const due = inDays(5).toISOString().slice(0, 10);
             const created = await agent.post('/api/task').send({
@@ -263,6 +310,7 @@ describe('Three-dimensional priority over REST', () => {
             expect(task.importance).toBe(4);
             expect(task.hard_deadline).toBe(true);
             expect(task.priority_locked).toBe(true);
+            await waitForAudit({ user_id: user.id, outcome: 'denied' }, 5);
             expect(
                 await AiAuditLog.count({
                     where: { user_id: user.id, outcome: 'denied' },

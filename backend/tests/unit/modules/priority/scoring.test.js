@@ -6,6 +6,7 @@ const {
     effectiveSettings,
     computeAutoUrgency,
     computePriority,
+    legacyPriorityFor,
 } = require('../../../../modules/priority/core/scoring');
 
 const NOW = new Date('2026-06-01T09:00:00Z');
@@ -266,5 +267,30 @@ describe('priority settings', () => {
             effectiveSettings({ weights: { importance: 'x' } }).weights
                 .importance
         ).toBe(8);
+    });
+});
+
+describe('old low/medium/high priority from the score', () => {
+    it('follows the score bands', () => {
+        expect(legacyPriorityFor(100, settings)).toBe(2);
+        expect(legacyPriorityFor(80, settings)).toBe(2);
+        expect(legacyPriorityFor(60, settings)).toBe(2);
+        expect(legacyPriorityFor(59, settings)).toBe(1);
+        expect(legacyPriorityFor(40, settings)).toBe(1);
+        expect(legacyPriorityFor(39, settings)).toBe(0);
+        expect(legacyPriorityFor(0, settings)).toBe(0);
+    });
+
+    it('leaves unrated tasks alone', () => {
+        expect(legacyPriorityFor(null, settings)).toBeNull();
+        expect(legacyPriorityFor(undefined, settings)).toBeNull();
+    });
+
+    it('uses the thresholds the user set', () => {
+        const custom = effectiveSettings({
+            thresholds: { critical: 90, high: 70, medium: 50 },
+        });
+        expect(legacyPriorityFor(65, custom)).toBe(1);
+        expect(legacyPriorityFor(45, custom)).toBe(0);
     });
 });

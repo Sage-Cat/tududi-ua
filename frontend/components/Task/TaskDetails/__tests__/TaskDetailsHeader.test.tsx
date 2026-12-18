@@ -47,7 +47,6 @@ describe('TaskDetailsHeader copy link', () => {
                 task={task}
                 onTitleUpdate={jest.fn()}
                 onStatusUpdate={jest.fn()}
-                onPriorityUpdate={jest.fn()}
                 onDelete={jest.fn()}
                 activePill="overview"
                 onPillChange={jest.fn()}

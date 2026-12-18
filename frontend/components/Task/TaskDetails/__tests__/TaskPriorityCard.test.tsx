@@ -38,39 +38,29 @@ const task = (extra: Partial<Task> = {}) =>
     }) as Task;
 
 describe('TaskPriorityCard', () => {
-    it('shows the score and the selected levels', () => {
+    it('shows the score and the slider values', () => {
         render(<TaskPriorityCard task={task()} onChange={jest.fn()} />);
         expect(screen.getByTestId('priority-score-badge')).toHaveTextContent(
             '85'
         );
-        const importance = screen.getByRole('radiogroup', {
-            name: 'Importance',
-        });
-        expect(
-            importance.querySelector('[aria-checked="true"]')
-        ).toHaveTextContent('5');
+        expect(screen.getByLabelText('Importance')).toHaveValue('5');
+        expect(screen.getByTestId('priority-value-urgency')).toHaveTextContent(
+            '2'
+        );
         expect(screen.getByText('Rated by you')).toBeInTheDocument();
     });
 
-    it('sets a level and clears it on a second click', () => {
+    it('saves a released slider and clears a dimension', () => {
         const onChange = jest.fn();
-        const { rerender } = render(
-            <TaskPriorityCard task={task()} onChange={onChange} />
-        );
-        const meaningfulness = screen.getByRole('radiogroup', {
-            name: 'Meaningfulness',
-        });
-        fireEvent.click(meaningfulness.querySelectorAll('button')[3]);
+        render(<TaskPriorityCard task={task()} onChange={onChange} />);
+        const meaningfulness = screen.getByLabelText('Meaningfulness');
+        fireEvent.change(meaningfulness, { target: { value: '3' } });
+        expect(onChange).not.toHaveBeenCalled();
+        fireEvent.pointerUp(meaningfulness);
         expect(onChange).toHaveBeenLastCalledWith({ meaningfulness: 3 });
 
-        rerender(
-            <TaskPriorityCard
-                task={task({ meaningfulness: 3 })}
-                onChange={onChange}
-            />
-        );
-        fireEvent.click(meaningfulness.querySelectorAll('button')[3]);
-        expect(onChange).toHaveBeenLastCalledWith({ meaningfulness: null });
+        fireEvent.click(screen.getByTestId('priority-clear-importance'));
+        expect(onChange).toHaveBeenLastCalledWith({ importance: null });
     });
 
     it('locks the priority and marks hard deadlines', () => {
