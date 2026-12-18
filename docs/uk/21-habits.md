@@ -79,3 +79,5 @@
 `habit_progress` описує поточний період: `period_start`, `period_end`, `progress`, `goal`, `met`, `skipped`, `check_ins`, `today_check_ins`, `scheduled_today`, `multiple_per_day` і `first_day` (перший день історії).
 
 Застарілі поля `habit_streak_mode` і `habit_flexibility_mode` досі зберігаються й приймаються, але ні на що не впливають.
+
+Звички, що ведуться в AnyHabit, — окрема річ; дивіться [Інтеграція з AnyHabit](32-anyhabit.md).

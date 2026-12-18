@@ -77,3 +77,5 @@ Archiving sets the habit's status to archived (3). It disappears from the Habits
 `habit_progress` describes the current period: `period_start`, `period_end`, `progress`, `goal`, `met`, `skipped`, `check_ins`, `today_check_ins`, `scheduled_today`, `multiple_per_day` and `first_day` (the first day of history).
 
 The legacy fields `habit_streak_mode` and `habit_flexibility_mode` are still stored and accepted but no longer affect anything.
+
+Habits kept in AnyHabit are a separate thing; see [AnyHabit integration](32-anyhabit.md).
