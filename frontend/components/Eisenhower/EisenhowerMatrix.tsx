@@ -392,7 +392,7 @@ const EisenhowerMatrix: React.FC = () => {
                                                     : 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300'
                                             }`}
                                         >
-                                            M{task.meaningfulness}
+                                            {t('priority.meaningfulnessShort', 'M')}{task.meaningfulness}
                                         </span>
                                     )}
                                     <TaskItem
