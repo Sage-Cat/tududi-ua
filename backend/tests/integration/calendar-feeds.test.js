@@ -59,7 +59,10 @@ describe('Calendar feed routes', () => {
         calendarFeedsService.clearCache();
         fetchFeed.mockReset();
         today = moment.tz('Europe/Athens').format('YYYY-MM-DD');
-        fetchFeed.mockResolvedValue(icsFor(today));
+        fetchFeed.mockResolvedValue({
+            text: icsFor(today),
+            notModified: false,
+        });
         eventsForRange.mockImplementation(
             jest.requireActual('../../modules/calendar-feeds/icsEvents')
                 .eventsForRange
@@ -250,19 +253,72 @@ describe('Calendar feed routes', () => {
             .spyOn(Date, 'now')
             .mockReturnValue(realNow + 60 * 1000);
         try {
+            // Same calendar again: nothing to expand a second time
             await agent.get(`${url}&refresh=1`);
             expect(fetchFeed).toHaveBeenCalledTimes(2);
+            expect(eventsForRange).toHaveBeenCalledTimes(2);
+
+            // The calendar changed: expand again
+            fetchFeed.mockResolvedValue({
+                text: icsFor(today).replace('Dentist', 'Dentist moved'),
+                notModified: false,
+            });
+            nowSpy.mockReturnValue(realNow + 5 * 60 * 1000);
+            const changed = await agent.get(`${url}&refresh=1`);
+            expect(changed.body.events[0].title).toBe('Dentist moved');
             expect(eventsForRange).toHaveBeenCalledTimes(3);
         } finally {
             nowSpy.mockRestore();
         }
     });
 
-    it('reports a feed that stopped working instead of failing the day', async () => {
+    it('keeps showing the last good copy of a feed that stopped working', async () => {
         await agent
             .post('/api/calendar-feeds')
             .send({ name: 'Google', url: SECRET_URL });
+        // A new process, long after the last fetch
         calendarFeedsService.clearCache();
+        await CalendarFeed.update(
+            { last_attempt_at: new Date(Date.now() - 60 * 60 * 1000) },
+            { where: {} }
+        );
+        fetchFeed.mockRejectedValue(
+            new FeedFetchError('Could not reach the calendar')
+        );
+
+        const res = await agent.get(`/api/calendar-feeds/events?date=${today}`);
+
+        expect(res.status).toBe(200);
+        expect(res.body.events).toHaveLength(1);
+        expect(res.body.errors).toEqual([]);
+        expect(res.body.stale).toHaveLength(1);
+        expect(res.body.stale[0]).toMatchObject({
+            status: 'error',
+            message: 'Could not reach the calendar',
+        });
+        const stored = await CalendarFeed.findOne();
+        expect(stored.last_error).toBe('Could not reach the calendar');
+        expect(stored.snapshot_ics).toContain('Dentist');
+
+        const list = await agent.get('/api/calendar-feeds');
+        expect(list.body.feeds[0]).toMatchObject({
+            status: 'error',
+            has_snapshot: true,
+            mode: 'read_only',
+            provider: 'ics',
+        });
+        expect(JSON.stringify(list.body)).not.toContain('BEGIN:VCALENDAR');
+    });
+
+    it('reports an error for a feed that never had a good copy', async () => {
+        const created = await CalendarFeed.create({
+            user_id: (await require('../../models').User.findOne()).id,
+            name: 'Broken',
+            url_encrypted: require('../../shared/crypto/secretCipher').encrypt(
+                SECRET_URL
+            ),
+            url_host: 'calendar.google.com',
+        });
         fetchFeed.mockRejectedValue(
             new FeedFetchError('Could not reach the calendar')
         );
@@ -271,9 +327,166 @@ describe('Calendar feed routes', () => {
 
         expect(res.status).toBe(200);
         expect(res.body.events).toEqual([]);
-        expect(res.body.errors[0].message).toBe('Could not reach the calendar');
-        const stored = await CalendarFeed.findOne();
-        expect(stored.last_error).toBe('Could not reach the calendar');
+        expect(res.body.errors).toEqual([
+            { feed_uid: created.uid, message: 'Could not reach the calendar' },
+        ]);
+    });
+
+    it('asks the source only for what changed and notes when it did', async () => {
+        await agent
+            .post('/api/calendar-feeds')
+            .send({ name: 'Proton', url: SECRET_URL });
+        fetchFeed.mockResolvedValueOnce({
+            text: icsFor(today),
+            etag: '"v1"',
+            lastModified: 'Mon, 01 Jan 2026 00:00:00 GMT',
+            notModified: false,
+        });
+        const feed = await CalendarFeed.findOne();
+        await CalendarFeed.update(
+            { last_attempt_at: new Date(Date.now() - 3600 * 1000) },
+            { where: { id: feed.id } }
+        );
+        await agent.get(`/api/calendar-feeds/events?date=${today}`);
+        const afterChange = await CalendarFeed.findOne();
+        expect(afterChange.etag).toBe('"v1"');
+
+        // Same body with a fresh DTSTAMP is not a change
+        const changedAt = afterChange.last_changed_at.getTime();
+        fetchFeed.mockResolvedValueOnce({
+            text: icsFor(today).replace(
+                'BEGIN:VEVENT',
+                'BEGIN:VEVENT\r\nDTSTAMP:20261218T000000Z'
+            ),
+            etag: '"v2"',
+            notModified: false,
+        });
+        await CalendarFeed.update(
+            { last_attempt_at: new Date(Date.now() - 3600 * 1000) },
+            { where: { id: feed.id } }
+        );
+        const refreshed = await agent.post(
+            `/api/calendar-feeds/${feed.uid}/refresh`
+        );
+        expect(refreshed.status).toBe(200);
+        const again = await CalendarFeed.findOne();
+        expect(again.last_changed_at.getTime()).toBe(changedAt);
+        expect(again.etag).toBe('"v2"');
+
+        // The next request is conditional on what is held
+        fetchFeed.mockResolvedValueOnce({ text: null, notModified: true });
+        await CalendarFeed.update(
+            { last_attempt_at: new Date(Date.now() - 3600 * 1000) },
+            { where: { id: feed.id } }
+        );
+        await agent.post(`/api/calendar-feeds/${feed.uid}/refresh`);
+        expect(fetchFeed).toHaveBeenLastCalledWith(SECRET_URL, {
+            etag: '"v2"',
+            lastModified: 'Mon, 01 Jan 2026 00:00:00 GMT',
+        });
+        expect((await CalendarFeed.findOne()).last_error).toBeNull();
+    });
+
+    it('answers a refresh pressed twice in a row with the current state', async () => {
+        const created = await agent
+            .post('/api/calendar-feeds')
+            .send({ name: 'Proton', url: SECRET_URL });
+        fetchFeed.mockClear();
+
+        const res = await agent.post(
+            `/api/calendar-feeds/${created.body.feed.uid}/refresh`
+        );
+
+        expect(res.status).toBe(200);
+        expect(res.body.feed.status).toBe('ok');
+        expect(fetchFeed).not.toHaveBeenCalled();
+    });
+
+    it('background refresh skips hidden feeds and users with the Calendar feature off', async () => {
+        const { User } = require('../../models');
+        const other = await createTestUser({
+            email: 'feeds-off@example.com',
+            features: { calendar_enabled: false },
+        });
+        await User.update(
+            { features: { calendar_enabled: true } },
+            { where: { email: 'feeds@example.com' } }
+        );
+        const enc = require('../../shared/crypto/secretCipher').encrypt(
+            SECRET_URL
+        );
+        const mine = await User.findOne({
+            where: { email: 'feeds@example.com' },
+        });
+        const mk = (userId, extra = {}) =>
+            CalendarFeed.create({
+                user_id: userId,
+                name: 'F',
+                url_encrypted: enc,
+                url_host: 'calendar.google.com',
+                ...extra,
+            });
+        await mk(mine.id);
+        await mk(mine.id, { show_on_calendar: false });
+        await mk(other.id);
+        fetchFeed.mockClear();
+
+        const out = await calendarFeedsService.refreshAll();
+
+        expect(out.refreshed).toBe(1);
+        expect(fetchFeed).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps refreshing the other feeds when one cannot record its error', async () => {
+        const { User } = require('../../models');
+        await User.update(
+            { features: { calendar_enabled: true } },
+            { where: { email: 'feeds@example.com' } }
+        );
+        const mine = await User.findOne({
+            where: { email: 'feeds@example.com' },
+        });
+        const enc = require('../../shared/crypto/secretCipher').encrypt(
+            SECRET_URL
+        );
+        for (const name of ['A', 'B', 'C']) {
+            await CalendarFeed.create({
+                user_id: mine.id,
+                name,
+                url_encrypted: enc,
+                url_host: 'calendar.google.com',
+            });
+        }
+        fetchFeed.mockReset();
+        fetchFeed.mockRejectedValue(new FeedFetchError('down'));
+        jest.spyOn(CalendarFeed.prototype, 'update').mockRejectedValueOnce(
+            new Error('database hiccup')
+        );
+
+        await calendarFeedsService.refreshAll({ concurrency: 1 });
+
+        expect(fetchFeed).toHaveBeenCalledTimes(3);
+    });
+
+    it('refreshes every feed in the background and records failures', async () => {
+        await agent
+            .post('/api/calendar-feeds')
+            .send({ name: 'One', url: SECRET_URL });
+        await require('../../models').User.update(
+            { features: { calendar_enabled: true } },
+            { where: { email: 'feeds@example.com' } }
+        );
+        fetchFeed.mockRejectedValue(
+            new FeedFetchError('The calendar answered with HTTP 503')
+        );
+
+        const out = await calendarFeedsService.refreshAll();
+
+        expect(out.refreshed).toBe(1);
+        const feed = await CalendarFeed.findOne();
+        expect(feed.last_error).toBe('The calendar answered with HTTP 503');
+        expect(feed.snapshot_ics).toContain('Dentist');
+        expect(calendarFeedsService.feedStatus(feed)).toBe('error');
     });
 
     it('does not let another user remove a feed', async () => {

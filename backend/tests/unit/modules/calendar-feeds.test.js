@@ -554,7 +554,9 @@ describe('fetchFeed', () => {
 
         await expect(
             fetchFeed('https://calendar.example/basic.ics')
-        ).resolves.toContain('BEGIN:VCALENDAR');
+        ).resolves.toMatchObject({
+            text: expect.stringContaining('BEGIN:VCALENDAR'),
+        });
 
         const config = get.mock.calls[0][1];
         expect(config.httpsAgent.keepAlive).toBe(true);

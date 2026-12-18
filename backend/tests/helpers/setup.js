@@ -48,6 +48,7 @@ const CLEANUP_TABLES = [
     'anyhabit_outbox',
     'anyhabit_habits',
     'anyhabit_connections',
+    'calendar_task_feeds',
     'comments',
     'recurring_completions',
     'caldav_occurrence_overrides',

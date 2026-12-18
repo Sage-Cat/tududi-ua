@@ -49,7 +49,9 @@ describe('fetchFeed with CALDAV_ALLOW_PRIVATE_HOSTS', () => {
 
         await expect(
             fetchFeed('https://mail.example.org:8443/cal.ics')
-        ).resolves.toContain('BEGIN:VCALENDAR');
+        ).resolves.toMatchObject({
+            text: expect.stringContaining('BEGIN:VCALENDAR'),
+        });
         expect(get).toHaveBeenCalledTimes(1);
     });
 
