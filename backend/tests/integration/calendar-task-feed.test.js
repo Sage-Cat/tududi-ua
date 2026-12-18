@@ -422,15 +422,16 @@ describe('Task ICS feed', () => {
             expect((await request(app).get(created.path)).status).toBe(200);
         });
 
-        it('shows an anonymous caller only plain text when something breaks', async () => {
+        it('asks subscribers to retry, in plain text, when the server fails', async () => {
             const created = await enable();
             const spy = jest
                 .spyOn(require('../../modules/calendar/taskFeed'), 'renderFor')
                 .mockRejectedValue(new Error('SELECT secret FROM internals'));
             const res = await request(app).get(created.path);
             spy.mockRestore();
-            expect(res.status).toBe(404);
-            expect(res.text).toBe('Not found');
+            expect(res.status).toBe(503);
+            expect(res.headers['retry-after']).toBe('300');
+            expect(res.text).toBe('Service unavailable');
         });
     });
 });
