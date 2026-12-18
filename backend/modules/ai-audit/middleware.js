@@ -28,6 +28,9 @@ const AI_WRITABLE_PREFIXES = [
     '/mcp',
 ];
 
+// Sub-paths under the writable prefixes that would expose data publicly.
+const AI_DENIED_PATTERNS = [/\/public-share(\/|$)/];
+
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 const aiMayDelete = () =>
@@ -44,6 +47,9 @@ function aiRestDenial(method, path) {
     if (READ_METHODS.has(method)) return null;
     if (method === 'DELETE' && !aiMayDelete()) {
         return 'AI clients cannot delete; cancel or archive instead, or ask the user.';
+    }
+    if (AI_DENIED_PATTERNS.some((pattern) => pattern.test(path))) {
+        return 'AI clients cannot publish or change public links; ask the user.';
     }
     if (!isWritablePath(path)) {
         return 'AI clients can only change tasks, projects, areas, goals, notes, tags, the inbox, views and priority settings.';

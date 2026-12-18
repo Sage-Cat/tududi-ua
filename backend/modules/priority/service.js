@@ -151,6 +151,15 @@ function resolvePriorityChange({
             );
         }
         if (
+            input.hard_deadline === true &&
+            changed('hard_deadline') &&
+            !userConfirmed
+        ) {
+            throw new PriorityPolicyError(
+                "A hard deadline is the user's commitment; set it only when the user says so, with user_confirmed=true."
+            );
+        }
+        if (
             task?.priority_source === 'user' &&
             ratingChanged.length &&
             !userConfirmed
@@ -193,6 +202,53 @@ function resolvePriorityChange({
         attrs.priority_updated_at = now;
     }
     return attrs;
+}
+
+const RECURRENCE_FIELDS = [
+    'recurrence_type',
+    'recurrence_interval',
+    'recurrence_end_date',
+    'recurrence_weekday',
+    'recurrence_weekdays',
+    'recurrence_month_day',
+    'recurrence_week_of_month',
+    'completion_based',
+];
+
+// A new schedule moves the coming due dates, and a changed recurring template
+// deletes and regenerates its future instances. AI may not change the
+// schedule of a task with a hard deadline (its own or its recurring
+// parent's), nor trigger a regeneration that deletes generated instances.
+async function assertMayChangeRecurrence(actor, task, body = {}, parentTask) {
+    if (!isAi(actor) || !task) return;
+    const differs = (target) => (field) =>
+        body[field] !== undefined && body[field] !== target[field];
+    const scheduleChanged =
+        RECURRENCE_FIELDS.some(differs(task)) ||
+        (body.update_parent_recurrence === true &&
+            !!parentTask &&
+            RECURRENCE_FIELDS.some(differs(parentTask)));
+    if (scheduleChanged && (task.hard_deadline || parentTask?.hard_deadline)) {
+        throw new PriorityPolicyError(
+            'This task has a hard deadline; AI cannot change its schedule. Ask the user.'
+        );
+    }
+    const { regeneratesInstances } = require('../tasks/operations/recurring');
+    if (!regeneratesInstances(task, RECURRENCE_FIELDS, body)) return;
+    const future = await Task.count({
+        where: {
+            recurring_parent_id: task.id,
+            [Op.or]: [
+                { due_date: null },
+                { due_date: { [Op.gt]: new Date() } },
+            ],
+        },
+    });
+    if (future > 0) {
+        throw new PriorityPolicyError(
+            `This change would delete and regenerate ${future} future occurrence(s) of the recurring task; ask the user to make it.`
+        );
+    }
 }
 
 // Skipping an occurrence moves the due date to the next one.
@@ -350,6 +406,7 @@ module.exports = {
     PriorityInputError,
     PriorityPolicyError,
     assertMaySkipOccurrence,
+    assertMayChangeRecurrence,
     parsePriorityInput,
     resolvePriorityChange,
     refreshTasks,

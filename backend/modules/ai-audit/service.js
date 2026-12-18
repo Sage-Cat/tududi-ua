@@ -84,7 +84,15 @@ async function list(
     { limit = 50, offset = 0, since, outcome, client } = {}
 ) {
     const where = { user_id: userId };
-    if (since) where.created_at = { [Op.gte]: new Date(since) };
+    if (since) {
+        const from = new Date(since);
+        if (Number.isNaN(from.getTime())) {
+            const error = new Error('since must be an ISO 8601 date-time');
+            error.statusCode = 400;
+            throw error;
+        }
+        where.created_at = { [Op.gte]: from };
+    }
     if (outcome) where.outcome = outcome;
     if (client) where.client_name = client;
     const rows = await AiAuditLog.findAll({

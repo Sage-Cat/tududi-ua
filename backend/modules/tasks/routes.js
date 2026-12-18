@@ -57,7 +57,7 @@ const { requireQuota } = require('../../middleware/entitlements');
 const { handleCompletionStatus } = require('./operations/completion');
 const { captureOldValues, logTaskChanges } = require('./utils/logging');
 const priorityService = require('../priority/service');
-const { USER_ACTOR } = require('../ai-audit/actor');
+const { USER_ACTOR, isAi } = require('../ai-audit/actor');
 
 // Applies the three-dimensional priority part of a request (and its rules
 // for AI clients) to the attributes about to be saved. Returns an error
@@ -417,7 +417,10 @@ router.get('/tasks', async (req, res) => {
         res.json(response);
     } catch (error) {
         logError('Error fetching tasks:', error);
-        if (error.message === 'Invalid order column specified.') {
+        if (
+            error.message === 'Invalid order column specified.' ||
+            / must be a number\.$/.test(error.message)
+        ) {
             return res.status(400).json({ error: error.message });
         }
         res.status(500).json({ error: 'Internal server error' });
@@ -693,6 +696,37 @@ router.patch('/task/:uid', requireTaskWriteAccess, async (req, res) => {
         const oldValues = captureOldValues(task);
         const oldStatus = task.status;
 
+        // Every check runs before the first write, so a refused request
+        // changes nothing (the parent's schedule is saved right below).
+        const timezone = getSafeTimezone(req.currentUser.timezone);
+        const taskAttributes = buildUpdateAttributes(req.body, task, timezone);
+        if (applyPriorityChange(req, res, task, taskAttributes)) return;
+        if (isAi(req.actor)) {
+            if (subtasks !== undefined) {
+                return res.status(403).json({
+                    error: 'AI clients cannot send a subtasks list here, as it deletes the subtasks left out; add or update each subtask as its own task.',
+                });
+            }
+            try {
+                const parentTask =
+                    update_parent_recurrence && task.recurring_parent_id
+                        ? await taskRepository.findByIdAndUser(
+                              task.recurring_parent_id,
+                              req.currentUser.id
+                          )
+                        : null;
+                await priorityService.assertMayChangeRecurrence(
+                    req.actor,
+                    task,
+                    req.body,
+                    parentTask
+                );
+            } catch (error) {
+                if (error.statusCode !== 403) throw error;
+                return res.status(403).json({ error: error.message });
+            }
+        }
+
         if (update_parent_recurrence && task.recurring_parent_id) {
             const parentTask = await taskRepository.findByIdAndUser(
                 task.recurring_parent_id,
@@ -736,10 +770,6 @@ router.patch('/task/:uid', requireTaskWriteAccess, async (req, res) => {
                 });
             }
         }
-
-        const timezone = getSafeTimezone(req.currentUser.timezone);
-        const taskAttributes = buildUpdateAttributes(req.body, task, timezone);
-        if (applyPriorityChange(req, res, task, taskAttributes)) return;
 
         try {
             const finalDeferUntil =

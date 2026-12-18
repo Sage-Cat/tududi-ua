@@ -8,7 +8,7 @@ const auditService = require('../ai-audit/service');
 // clients ask before running it, and AI writes are audited.
 const isReadOnlyTool = (name) =>
     name === 'search' || /^(list|get|find|explain)_/.test(name);
-const isDeleteTool = (name) => /^delete_/.test(name);
+const isDeleteTool = (name) => /^(delete|remove)_/.test(name);
 
 function targetOf(args = {}) {
     const id = args.id ?? args.uid ?? args.task_uid ?? args.task_id;

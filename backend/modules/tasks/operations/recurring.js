@@ -14,30 +14,35 @@ const {
     getWeekdayInTimezone,
 } = require('../../../utils/timezone-utils');
 
+// Template fields that affect instances: a change is propagated to all
+// future instances by regenerating them.
+const TEMPLATE_FIELDS = [
+    'name',
+    'project_id',
+    'priority',
+    'note',
+    'assigned_to',
+    'involves',
+];
+
+// Whether an update regenerates (deletes and recreates) future instances.
+function regeneratesInstances(task, recurrenceFields, reqBody) {
+    const differs = (field) => {
+        const newValue = reqBody[field];
+        return newValue !== undefined && newValue !== task[field];
+    };
+    return (
+        (recurrenceFields.some(differs) || TEMPLATE_FIELDS.some(differs)) &&
+        task.recurrence_type !== 'none'
+    );
+}
+
 async function handleRecurrenceUpdate(task, recurrenceFields, reqBody) {
-    // Check if recurrence fields changed
-    const recurrenceChanged = recurrenceFields.some((field) => {
-        const newValue = reqBody[field];
-        return newValue !== undefined && newValue !== task[field];
-    });
-
-    // Also check if template fields that affect instances have changed
-    // These fields should be propagated to all future instances
-    const templateFieldsChanged = [
-        'name',
-        'project_id',
-        'priority',
-        'note',
-        'assigned_to',
-        'involves',
-    ].some((field) => {
-        const newValue = reqBody[field];
-        return newValue !== undefined && newValue !== task[field];
-    });
-
-    const shouldRegenerateInstances =
-        (recurrenceChanged || templateFieldsChanged) &&
-        task.recurrence_type !== 'none';
+    const shouldRegenerateInstances = regeneratesInstances(
+        task,
+        recurrenceFields,
+        reqBody
+    );
 
     if (!shouldRegenerateInstances) {
         return false;
@@ -603,6 +608,7 @@ async function getRecurringHistory(task, timezone, { limit, offset }) {
 
 module.exports = {
     getRecurringHistory,
+    regeneratesInstances,
     handleRecurrenceUpdate,
     calculateNextIterations,
     planOccurrenceAdvance,

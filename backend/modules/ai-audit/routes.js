@@ -23,6 +23,9 @@ router.get('/ai-audit', async (req, res) => {
         const entries = await auditService.list(req.currentUser.id, req.query);
         res.json({ entries });
     } catch (error) {
+        if (error.statusCode === 400) {
+            return res.status(400).json({ error: error.message });
+        }
         logError('Error listing AI audit log:', error);
         res.status(500).json({ error: 'Failed to list the AI audit log' });
     }

@@ -85,7 +85,7 @@ const priorityInputSchemaProperties = {
     hard_deadline: {
         type: 'boolean',
         description:
-            'The due date is a hard commitment. Set only when the user says so; AI cannot move it afterwards.',
+            'The due date is a hard commitment. Set only when the user says so, with user_confirmed=true; AI cannot move it afterwards.',
     },
     is_critical: {
         type: 'boolean',
@@ -989,6 +989,12 @@ function registerTaskTools(server, context, tools) {
                     nextAttrs: updates,
                     userConfirmed: params.user_confirmed === true,
                 })
+            );
+
+            await priorityService.assertMayChangeRecurrence(
+                actorOf(context),
+                task,
+                params
             );
 
             // Detect recurrence/template changes before applying the update so

@@ -592,7 +592,7 @@ async function planningContext(user, options = {}) {
         ai_rules: [
             'Never delete anything; cancel or archive only when the user asks.',
             'Never invent tasks, deadlines or commitments; capture only what the user said.',
-            'Do not change the due date of a task with hard_deadline.',
+            'Do not change the due date or schedule of a task with hard_deadline; set hard_deadline only when the user says so, with user_confirmed=true.',
             'Do not change priority fields of a task with priority_locked.',
             'Priority values with priority_source "user" change only with user_confirmed=true after the user agreed.',
             'Check find_duplicate_tasks before creating a task.',
