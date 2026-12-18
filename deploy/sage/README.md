@@ -28,7 +28,7 @@ deploy/sage/tududictl build [REF]   # образ tududi-sage:<commit> з ком�
 deploy/sage/tududictl deploy [TAG]  # резервна копія, перемикання образу, запуск, перевірка
 deploy/sage/tududictl up|down|restart|ps|logs [service]|health
 deploy/sage/tududictl serve on|off  # опублікувати чи прибрати адресу в tailnet
-deploy/sage/tududictl seed          # сфери, проєкти, збережені подання (без задач)
+deploy/sage/tududictl seed          # сфери, проєкти, збережені подання (без задач); структура — з ~/.config/tududi/structure.json, інакше з structure.example.json
 deploy/sage/tududictl ai-key NAME   # ключ API для ШІ-агента у ~/.config/tududi/ai-keys/NAME.token
 ```
 
