@@ -39,8 +39,11 @@ const getCronExpression = (frequency) => {
         webhook_deliveries: '* * * * *',
         webhook_summaries: '*/5 * * * *',
         priority_refresh: '7 * * * *',
-        anyhabit_outbox: '* * * * *',
-        anyhabit_sync: '*/5 * * * *',
+        // Offset by 30 seconds: every job holds a pool connection for its whole
+        // run, so firing on the minute alongside the other jobs can exhaust
+        // the pool and stall requests until the acquire timeout.
+        anyhabit_outbox: '30 * * * * *',
+        anyhabit_sync: '45 */5 * * * *',
         calendar_feeds: '*/20 * * * *',
     };
     return expressions[frequency];
