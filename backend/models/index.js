@@ -46,6 +46,10 @@ const CalDAVOccurrenceOverride = require('./caldav_occurrence_override')(
 const CalDAVRemoteCalendar = require('./caldav_remote_calendar')(sequelize);
 const CalendarToken = require('./calendar_token')(sequelize);
 const CalendarFeed = require('./calendar_feed')(sequelize);
+const AnyHabitConnection = require('./anyhabit_connection')(sequelize);
+const AnyHabitHabit = require('./anyhabit_habit')(sequelize);
+const AnyHabitOutbox = require('./anyhabit_outbox')(sequelize);
+const AnyHabitWebhookEvent = require('./anyhabit_webhook_event')(sequelize);
 const DailyPlan = require('./daily_plan')(sequelize);
 const DailyPlanItem = require('./daily_plan_item')(sequelize);
 const Goal = require('./goal')(sequelize);
@@ -406,6 +410,36 @@ DailyPlanItem.belongsTo(Task, { foreignKey: 'task_id', as: 'Task' });
 User.hasMany(CalendarFeed, { foreignKey: 'user_id', as: 'CalendarFeeds' });
 CalendarFeed.belongsTo(User, { foreignKey: 'user_id', as: 'User' });
 
+// AnyHabit integration
+User.hasOne(AnyHabitConnection, {
+    foreignKey: 'user_id',
+    as: 'AnyHabitConnection',
+});
+AnyHabitConnection.belongsTo(User, { foreignKey: 'user_id', as: 'User' });
+AnyHabitConnection.hasMany(AnyHabitHabit, {
+    foreignKey: 'connection_id',
+    as: 'Habits',
+    onDelete: 'CASCADE',
+});
+AnyHabitHabit.belongsTo(AnyHabitConnection, {
+    foreignKey: 'connection_id',
+    as: 'Connection',
+});
+AnyHabitConnection.hasMany(AnyHabitOutbox, {
+    foreignKey: 'connection_id',
+    as: 'Outbox',
+    onDelete: 'CASCADE',
+});
+AnyHabitOutbox.belongsTo(AnyHabitConnection, {
+    foreignKey: 'connection_id',
+    as: 'Connection',
+});
+AnyHabitConnection.hasMany(AnyHabitWebhookEvent, {
+    foreignKey: 'connection_id',
+    as: 'WebhookEvents',
+    onDelete: 'CASCADE',
+});
+
 // UserProjectArea associations (per-user area placement for shared projects)
 User.hasMany(UserProjectArea, {
     foreignKey: 'user_id',
@@ -694,6 +728,10 @@ module.exports = {
     CalDAVRemoteCalendar,
     CalendarToken,
     CalendarFeed,
+    AnyHabitConnection,
+    AnyHabitHabit,
+    AnyHabitOutbox,
+    AnyHabitWebhookEvent,
     DailyPlan,
     DailyPlanItem,
     Person,

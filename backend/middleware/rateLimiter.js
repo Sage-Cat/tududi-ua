@@ -509,6 +509,25 @@ const oauthLimiter = rateLimit({
     },
 });
 
+// AnyHabit's change notifications: no session, so they get a limiter of their
+// own. On a server every delivery arrives from the one AnyHabit address, so
+// the ceiling is high (ANYHABIT_WEBHOOK_RATE_LIMIT per minute, default 300).
+const anyhabitWebhookLimiter = rateLimit({
+    store: createRateLimitStore('anyhabit-webhook'),
+    windowMs: 60 * 1000,
+    max: () => parseInt(process.env.ANYHABIT_WEBHOOK_RATE_LIMIT, 10) || 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: () => !rateLimitConfig.enabled,
+    keyGenerator: (req) => ipKeyGenerator(req.ip),
+    handler: (req, res) => {
+        res.status(429).json({
+            error: 'Rate limit exceeded',
+            retryAfter: retryAfterSeconds(req),
+        });
+    },
+});
+
 // Signed-in routes outside the /api limiters (API docs) or mounted under a
 // path they already cover (OIDC account links). Only refused requests
 // count, per address, so signed-in use is never throttled.
@@ -532,6 +551,7 @@ const authFailureLimiter = rateLimit({
 
 module.exports = {
     oauthLimiter,
+    anyhabitWebhookLimiter,
     authFailureLimiter,
     caldavAuthLimiter,
     authLimiter,

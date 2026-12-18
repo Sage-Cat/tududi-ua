@@ -7,6 +7,8 @@ import { SURFACE } from '../../constants/colorPalette';
 import NewItemButton from '../Shared/NewItemButton';
 import BlankSlate from '../Shared/BlankSlate';
 import HabitModal from './HabitModal';
+import AnyHabitSection from '../AnyHabit/AnyHabitSection';
+import { useAnyHabitStatus } from '../AnyHabit/useAnyHabitStatus';
 import {
     FireIcon,
     CheckCircleIcon,
@@ -40,6 +42,8 @@ const Habits: React.FC = () => {
     const [showArchived, setShowArchived] = useState(false);
     const [archived, setArchived] = useState<Task[]>([]);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
+    const anyhabit = useAnyHabitStatus();
+    const linked = anyhabit?.connected === true;
 
     useEffect(() => {
         loadHabits();
@@ -210,10 +214,26 @@ const Habits: React.FC = () => {
                         <ArchiveBoxIcon className="w-4 h-4" />
                         {t('habits.archived', 'Archived')}
                     </button>
-                    <NewItemButton
-                        label={t('habits.new', 'New Habit')}
-                        onClick={() => setIsCreateOpen(true)}
-                    />
+                    {linked ? (
+                        anyhabit?.browser_url && (
+                            <a
+                                href={anyhabit.browser_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                            >
+                                {t(
+                                    'anyhabit.createInAnyHabit',
+                                    'Create a habit in AnyHabit'
+                                )}
+                            </a>
+                        )
+                    ) : (
+                        <NewItemButton
+                            label={t('habits.new', 'New Habit')}
+                            onClick={() => setIsCreateOpen(true)}
+                        />
+                    )}
                 </div>
             </div>
 
@@ -271,29 +291,33 @@ const Habits: React.FC = () => {
                 </div>
             )}
 
+            {linked && anyhabit && <AnyHabitSection status={anyhabit} />}
+
             {habits.length === 0 ? (
-                <BlankSlate
-                    title={t('habits.noHabitsYet', 'No habits yet.')}
-                    hint={t(
-                        'habits.blankSlateHint',
-                        'A habit is something you want to do regularly, like reading or a morning walk, or something you want to quit. Check in each time and watch your streak and strength grow.'
-                    )}
-                    actions={[
-                        {
-                            label: t(
-                                'habits.blankSlateNew',
-                                'Create your first habit'
-                            ),
-                            icon: PlusIcon,
-                            onClick: () => setIsCreateOpen(true),
-                        },
-                    ]}
-                    presetsLabel={t('habits.presetsLabel', 'Or start with')}
-                    presets={habitPresets.map((preset) => ({
-                        label: preset.name,
-                        onClick: () => addPresetHabit(preset),
-                    }))}
-                />
+                linked ? null : (
+                    <BlankSlate
+                        title={t('habits.noHabitsYet', 'No habits yet.')}
+                        hint={t(
+                            'habits.blankSlateHint',
+                            'A habit is something you want to do regularly, like reading or a morning walk, or something you want to quit. Check in each time and watch your streak and strength grow.'
+                        )}
+                        actions={[
+                            {
+                                label: t(
+                                    'habits.blankSlateNew',
+                                    'Create your first habit'
+                                ),
+                                icon: PlusIcon,
+                                onClick: () => setIsCreateOpen(true),
+                            },
+                        ]}
+                        presetsLabel={t('habits.presetsLabel', 'Or start with')}
+                        presets={habitPresets.map((preset) => ({
+                            label: preset.name,
+                            onClick: () => addPresetHabit(preset),
+                        }))}
+                    />
+                )
             ) : (
                 <>
                     <div className="mb-8">

@@ -181,6 +181,15 @@ const billingModule = require('./modules/billing');
 ['/api', API_BASE_PATH].forEach((base) => {
     app.post(`${base}/billing/webhook`, billingModule.webhookHandler());
 });
+// AnyHabit change notifications: raw body (the signature covers the bytes),
+// no session. The HMAC with the connection's secret is the authentication.
+const anyhabitModule = require('./modules/anyhabit');
+['/api', API_BASE_PATH].forEach((base) => {
+    app.post(
+        `${base}/integrations/anyhabit/webhook/:connectionUid`,
+        anyhabitModule.webhookHandler()
+    );
+});
 // Paddle's default payment link (pay an invoice, replace a failed card).
 app.get('/billing/pay', billingModule.payPage);
 
@@ -598,6 +607,7 @@ const registerApiRoutes = (basePath) => {
     app.use(basePath, dailyPlanModule.routes);
     app.use(basePath, onboardingModule.routes);
     app.use(basePath, calendarFeedsModule.routes);
+    app.use(basePath, anyhabitModule.routes);
     app.use(basePath, notesModule.routes);
     app.use(basePath, tagsModule.routes);
     app.use(basePath, usersModule.routes);

@@ -40,6 +40,10 @@ const {
     CalDAVRemoteCalendar,
     CalendarToken,
     CalendarFeed,
+    AnyHabitWebhookEvent,
+    AnyHabitOutbox,
+    AnyHabitHabit,
+    AnyHabitConnection,
     DailyPlan,
     DailyPlanItem,
     Person,
@@ -330,6 +334,25 @@ async function eraseUserAccount(userId, { beforeErase } = {}) {
         }
         await DailyPlan.destroy(byUser);
         await CalendarFeed.destroy(byUser);
+        // The AnyHabit link: queued writes and the cache go with the
+        // connection (the remote webhook is not reachable from here).
+        const anyhabitConnections = await AnyHabitConnection.findAll({
+            where: { user_id: userId },
+            attributes: ['id'],
+            raw: true,
+            ...tx,
+        });
+        if (anyhabitConnections.length > 0) {
+            await AnyHabitWebhookEvent.destroy({
+                where: {
+                    connection_id: anyhabitConnections.map((c) => c.id),
+                },
+                ...tx,
+            });
+        }
+        await AnyHabitOutbox.destroy(byUser);
+        await AnyHabitHabit.destroy(byUser);
+        await AnyHabitConnection.destroy(byUser);
 
         const calendars = await CalDAVCalendar.findAll({
             where: { user_id: userId },

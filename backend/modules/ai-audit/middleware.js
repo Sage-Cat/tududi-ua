@@ -26,10 +26,17 @@ const AI_WRITABLE_PREFIXES = [
     '/priority',
     '/planning',
     '/mcp',
+    '/anyhabit',
 ];
 
 // Sub-paths under the writable prefixes that would expose data publicly.
-const AI_DENIED_PATTERNS = [/\/public-share(\/|$)/];
+const AI_DENIED_PATTERNS = [
+    /\/public-share(\/|$)/,
+    // Pointing the connection elsewhere or giving up queued writes is the
+    // user's call.
+    // Express matches routes without regard to case, so this must too
+    /^\/anyhabit\/(connection|writes)(\/|$)/i,
+];
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 

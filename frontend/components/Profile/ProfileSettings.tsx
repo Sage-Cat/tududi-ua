@@ -19,6 +19,7 @@ import {
     BellIcon,
     CommandLineIcon,
     CpuChipIcon,
+    FireIcon,
     CalendarIcon,
     CalendarDaysIcon,
     SparklesIcon,
@@ -65,6 +66,7 @@ import KeyboardShortcutsTab from './tabs/KeyboardShortcutsTab';
 import McpTab from './tabs/McpTab';
 import CalDAVTab from './tabs/CalDAVTab';
 import CalendarFeedsTab from './tabs/CalendarFeedsTab';
+import AnyHabitTab from './tabs/AnyHabitTab';
 import AIAssistantTab from './tabs/AIAssistantTab';
 import BillingTab from './tabs/BillingTab';
 import PlanningTab from './tabs/PlanningTab';
@@ -127,6 +129,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             'keyboard-shortcuts',
             'caldav',
             'calendars',
+            'anyhabit',
             'planning',
             'mcp',
             'ai-assistant',
@@ -1475,6 +1478,11 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             icon: <CalendarDaysIcon className="w-5 h-5" />,
         },
         {
+            id: 'anyhabit',
+            name: t('profile.tabs.anyhabit', 'AnyHabit'),
+            icon: <FireIcon className="w-5 h-5" />,
+        },
+        {
             id: 'planning',
             name: t('profile.tabs.planning', 'Planning'),
             icon: <QueueListIcon className="w-5 h-5" />,
@@ -1929,6 +1937,10 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
                                 <CalendarFeedsTab
                                     isActive={activeTab === 'calendars'}
+                                />
+
+                                <AnyHabitTab
+                                    isActive={activeTab === 'anyhabit'}
                                 />
 
                                 <PlanningTab

@@ -2,6 +2,10 @@
 
 // Export and import of one user's data (format 2).
 //
+// Not exported on purpose: the AnyHabit link (access token, webhook secret,
+// cached habits, queued writes). It belongs to this instance's address and
+// network; reconnect after restoring.
+//
 // Format 2 references related records by uid (area_uid, project_uid,
 // parent_task_uid, ...), embeds attachment files as base64, and carries
 // goals and people. Numeric ids from the source database are still present
