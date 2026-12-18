@@ -13,6 +13,8 @@ Today has two modes:
 
 The classic Today page was removed; `/today_legacy` now redirects to `/today`. Its section lists (Overdue, Planned, Suggested, Completed) still feed the planner's candidates, see [Today Page Sections](02-today-page-sections.md). Its charts (overview counts, completions, area balance) moved to the **Overview** tab of Insights > Reports.
 
+The **Day overview** card on Today and Plan my day lists priorities, habits, events, free time, deadlines and overlaps side by side without mixing their numbers; see [Day agenda](34-day-agenda.md).
+
 ---
 
 ## Today (`/today`)

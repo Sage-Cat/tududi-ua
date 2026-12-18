@@ -364,6 +364,16 @@ See [docs/architecture.md](docs/architecture.md) for full diagrams; the essentia
     - Project and area summary bars from earliest task start to latest task finish
     - `GET /api/roadmap` and which tasks, projects and goals count
 
+41. **[AnyHabit integration](docs/32-anyhabit.md)**
+    - Habits kept in AnyHabit: cache, queued writes, webhook and polling, REST and MCP tools
+
+42. **[Calendar integration](docs/33-calendar-integration.md)**
+    - Read-only ICS calendars (Proton), availability, conflicts, scheduling, the tasks ICS feed
+
+43. **[Day agenda](docs/34-day-agenda.md)**
+    - `GET /api/agenda`: tasks, habits and events of a day, kept apart; Tududi / AnyHabit / Proton / mini-cat roles
+    - Day overview card on Today and Plan my day, stale-data hints, `get_daily_agenda` and the weekly life review
+
 ---
 
 ## Project Overview
