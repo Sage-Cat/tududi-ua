@@ -59,3 +59,6 @@ backend/tests/test-files/
 tmp/
 *.bak
 backend/emails/preview/
+
+# Local worktrees for parallel work
+.worktrees/
